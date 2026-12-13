@@ -11,12 +11,15 @@ import 'package:personal_health_records/router.dart';
 import 'package:personal_health_records/services/document_repository.dart';
 import 'package:personal_health_records/widgets/session_timeout.dart';
 
+import 'fake_notifications.dart';
+
 /// Starts the app on in-memory demo services with a phone-sized screen.
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   bool signedIn = true,
   bool consented = true,
   Duration? timeout,
+  FakeNotificationService? notifications,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -26,6 +29,9 @@ Future<ProviderContainer> pumpApp(
       ...demoOverrides(),
       // Tests that need the inactivity sign-out set it themselves.
       sessionTimeoutProvider.overrideWithValue(timeout),
+      notificationServiceProvider.overrideWithValue(
+        notifications ?? FakeNotificationService(),
+      ),
     ],
   );
   addTearDown(c.dispose);

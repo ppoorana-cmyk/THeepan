@@ -3,6 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_health_records/demo.dart';
 import 'package:personal_health_records/widgets/session_timeout.dart';
+
+import 'fake_notifications.dart';
+
 import 'package:personal_health_records/main.dart';
 import 'package:personal_health_records/providers.dart';
 import 'package:personal_health_records/router.dart';
@@ -15,10 +18,12 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
+    final notifications = FakeNotificationService();
     final container = ProviderContainer(
       overrides: [
         ...demoOverrides(),
         sessionTimeoutProvider.overrideWithValue(null),
+        notificationServiceProvider.overrideWithValue(notifications),
       ],
     );
     addTearDown(container.dispose);
@@ -53,10 +58,7 @@ void main() {
 
     await tester.tap(find.widgetWithText(TextButton, 'Add').first);
     await tester.pumpAndSettle();
-    expect(
-      find.textContaining('does not send notifications yet'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Notifications are on'), findsOneWidget);
     final review = find.widgetWithText(FilledButton, 'Review and save');
     await tester.ensureVisible(review);
     await tester.tap(review);
@@ -66,6 +68,13 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await tester.pumpAndSettle();
     expect(find.text('No reminders set.'), findsNothing);
+    // The reminder is handed to the phone after a short debounce.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(notifications.permissionRequests, greaterThan(0));
+    expect(notifications.pending, isNotEmpty);
+    expect(notifications.pending.first.title, 'Medication reminder');
+    expect(notifications.pending.first.body, isNot(contains('Metformin')));
 
     container.read(routerProvider).go('/today');
     await tester.pumpAndSettle();

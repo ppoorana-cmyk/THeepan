@@ -159,10 +159,9 @@ class _ReminderEditScreenState extends ConsumerState<ReminderEditScreen> {
       await repo.saveReminder(uid, r, isNew: _isNew);
       final notifications = ref.read(notificationServiceProvider);
       await notifications.requestPermission();
-      await notifications.sync(
-        ref.read(medicationsProvider).value ?? [],
-        ref.read(remindersProvider).value ?? [],
-      );
+      // The schedule itself is updated by NotificationSync when the
+      // reminder list changes.
+
       ref.invalidate(notificationAvailabilityProvider);
       if (mounted) context.pop();
     } catch (_) {

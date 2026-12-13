@@ -51,6 +51,9 @@ dependencies:
   web: ^1.1.2
   archive: ^4.7.1
   cloud_functions: ^7.1.0
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
 
 dev_dependencies:
   flutter_test:

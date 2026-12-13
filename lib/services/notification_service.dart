@@ -1,3 +1,4 @@
+import '../models/appointment.dart';
 import '../models/medication.dart';
 
 /// Whether reminder notifications can reach the user on this device.
@@ -8,11 +9,19 @@ enum NotificationAvailability { enabled, permissionDenied, unsupported }
 abstract class NotificationService {
   Future<NotificationAvailability> availability();
   Future<bool> requestPermission();
-  Future<void> sync(List<Medication> meds, List<ReminderSchedule> schedules);
+
+  /// Replaces all pending notifications with the current plan.
+  Future<void> sync({
+    required List<Medication> medications,
+    required List<ReminderSchedule> schedules,
+    required List<Appointment> appointments,
+  });
+
+  /// Removes every pending notification (sign-out, account deletion).
+  Future<void> clear();
 }
 
-/// Used on the web and until device notifications are set up: reminders
-/// appear in the app's Today list only.
+/// Used on the web and desktop: reminders appear in the app only.
 class InAppOnlyNotificationService implements NotificationService {
   const InAppOnlyNotificationService();
   @override
@@ -21,17 +30,25 @@ class InAppOnlyNotificationService implements NotificationService {
   @override
   Future<bool> requestPermission() async => false;
   @override
-  Future<void> sync(List<Medication> meds, List<ReminderSchedule> s) async {}
+  Future<void> sync({
+    required List<Medication> medications,
+    required List<ReminderSchedule> schedules,
+    required List<Appointment> appointments,
+  }) async {}
+  @override
+  Future<void> clear() async {}
 }
 
 String availabilityMessage(NotificationAvailability a) => switch (a) {
   NotificationAvailability.enabled =>
-    'Notifications are on. Delivery depends on your device settings and '
-        'cannot be confirmed by the app.',
+    'Notifications are on. Delivery depends on your device settings (for '
+        'example battery saving or Do Not Disturb) and cannot be confirmed by '
+        'the app, and alerts can arrive a few minutes late.',
   NotificationAvailability.permissionDenied =>
     'Notifications are turned off for this app, so you will not get '
         'alerts. Reminders still appear on the Today screen.',
   NotificationAvailability.unsupported =>
-    'This version does not send notifications yet. Reminders appear on '
-        'the Today screen only, so check it at your scheduled times.',
+    'Phone notifications are available in the Android and iOS apps. Here, '
+        'reminders appear on the Today screen only, so check it at your '
+        'scheduled times.',
 };
