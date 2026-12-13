@@ -604,6 +604,12 @@ String describeAuditAction(String action) {
       return 'Accepted the data-use notice';
     case 'export.created':
       return 'Created an export of your information';
+    case 'account.signed_in':
+      return 'Signed in';
+    case 'account.session_expired':
+      return 'Signed out after 15 minutes without activity';
+    case 'account.password_changed':
+      return 'Changed the password';
     case 'wellness.reported':
       return 'Reported a problem with a wellness article';
     case 'account.deletion_requested':

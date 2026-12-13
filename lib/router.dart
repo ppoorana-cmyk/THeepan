@@ -27,6 +27,7 @@ import 'screens/medications/today_screen.dart';
 import 'screens/privacy/activity_screen.dart';
 import 'screens/privacy/delete_account_screen.dart';
 import 'screens/privacy/export_screen.dart';
+import 'screens/privacy/privacy_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/wellness/wellness_article_screen.dart';
 import 'screens/wellness/wellness_prefs_screen.dart';
@@ -96,6 +97,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/wellness/:id',
         builder: (_, s) => WellnessArticleScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/privacy', builder: (_, _) => const PrivacyScreen()),
+      GoRoute(
+        path: '/change-password',
+        builder: (_, _) => const ChangePasswordScreen(),
       ),
       GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
       GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),

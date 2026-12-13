@@ -28,8 +28,9 @@ class ActivityScreen extends ConsumerWidget {
                     const Padding(
                       padding: EdgeInsets.all(8),
                       child: Text(
-                        'Changes to your information, files you opened and '
-                        'exports you created, newest first. The log notes '
+                        'Sign-ins, changes to your information, files you '
+                        'opened and exports you created, newest first. It is '
+                        'kept until you delete your account. The log notes '
                         'what happened, not the health details themselves, '
                         'and it cannot be edited.',
                       ),
@@ -42,9 +43,12 @@ class ActivityScreen extends ConsumerWidget {
                         leading: const Icon(Icons.history),
                         title: Text(describeAuditAction(e.action)),
                         subtitle: Text(
-                          e.at == null
-                              ? 'Just now'
-                              : fmt.format(e.at!.toLocal()),
+                          [
+                            e.at == null
+                                ? 'Just now'
+                                : fmt.format(e.at!.toLocal()),
+                            if (e.platform != null) 'on ${e.platform}',
+                          ].join(' '),
                         ),
                       ),
                   ],

@@ -26,6 +26,8 @@ const screens = [
   '/export',
   '/activity',
   '/delete-account',
+  '/privacy',
+  '/change-password',
 ];
 
 Future<void> seed(dynamic c) async {

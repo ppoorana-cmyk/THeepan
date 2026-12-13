@@ -33,47 +33,10 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    Widget point(String title, String body) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: text.titleMedium),
-          const SizedBox(height: 4),
-          Text(body),
-        ],
-      ),
-    );
     return NarrowPage(
       title: 'How your information is used',
       children: [
-        point(
-          'What we store',
-          'The records, prescriptions, medications, reminders and '
-              'measurements you choose to add, plus your profile settings.',
-        ),
-        point(
-          'Why',
-          'Only to show your information back to you, send the reminders '
-              'you set up, and create exports you ask for.',
-        ),
-        point(
-          'Who can see it',
-          'Only you. Your information is encrypted in transit and at rest. '
-              'Support staff access is limited and logged. Health content is '
-              'never included in analytics or crash reports.',
-        ),
-        point(
-          'Your control',
-          'You can export your information or delete your account at any '
-              'time from Settings.',
-        ),
-        point(
-          'What this app is not',
-          'It does not diagnose, prescribe, or replace your healthcare '
-              'professionals, and it is not an emergency service.',
-        ),
+        const DataUseNotice(),
         CheckboxListTile(
           value: _adult,
           onChanged: (v) => setState(() => _adult = v ?? false),
@@ -105,6 +68,60 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         TextButton(
           onPressed: () => ref.read(authServiceProvider).signOut(),
           child: const Text('Not now, sign out'),
+        ),
+      ],
+    );
+  }
+}
+
+/// The data-use notice, shown before first use and any time from Profile.
+class DataUseNotice extends StatelessWidget {
+  const DataUseNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    Widget point(String title, String body) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Text(title, style: text.titleMedium)),
+          const SizedBox(height: 4),
+          Text(body),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        point(
+          'What we store',
+          'The records, prescriptions, medications, reminders and '
+              'measurements you choose to add, plus your profile settings.',
+        ),
+        point(
+          'Why',
+          'Only to show your information back to you, send the reminders '
+              'you set up, and create exports you ask for.',
+        ),
+        point(
+          'Who can see it',
+          'Only you. Your information is encrypted in transit and at rest. '
+              'Support staff access is limited and logged. Health content is '
+              'never included in analytics or crash reports.',
+        ),
+        point(
+          'Your control',
+          'Under Profile, Your data, you can export your information, see '
+              'the activity log (sign-ins, changes, files opened and exports) '
+              'and delete your account at any time. Deleting your account is '
+              'also how you withdraw this consent.',
+        ),
+        point(
+          'What this app is not',
+          'It does not diagnose, prescribe, or replace your healthcare '
+              'professionals, and it is not an emergency service.',
         ),
       ],
     );

@@ -69,6 +69,14 @@ class _SessionTimeoutState extends ConsumerState<SessionTimeout>
     _timer?.cancel();
     if (!_signedIn) return;
     ref.read(signedOutForInactivityProvider.notifier).state = true;
+    final uid = ref.read(authStateProvider).value?.uid;
+    if (uid != null) {
+      try {
+        await ref
+            .read(activityRepositoryProvider)
+            .recordAccount(uid, 'account.session_expired');
+      } catch (_) {}
+    }
     await ref.read(authServiceProvider).signOut();
   }
 

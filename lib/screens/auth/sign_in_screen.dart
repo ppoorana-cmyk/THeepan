@@ -31,7 +31,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await ref.read(authServiceProvider).signIn(_email.text, _password.text);
+      final auth = ref.read(authServiceProvider);
+      await auth.signIn(_email.text, _password.text);
+      final uid = auth.currentUser?.uid;
+      if (uid != null) {
+        // Logging must never block signing in.
+        ref
+            .read(activityRepositoryProvider)
+            .recordAccount(uid, 'account.signed_in')
+            .ignore();
+      }
       ref.read(signedOutForInactivityProvider.notifier).state = false;
     } catch (e) {
       if (mounted) showError(context, describeAuthError(e));
