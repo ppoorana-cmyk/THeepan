@@ -22,6 +22,11 @@ class ProfileRepository {
     await _audit(profile.uid, 'profile.updated');
   }
 
+  Future<void> saveWellnessPrefs(String uid, WellnessPrefs prefs) async {
+    await _doc(uid).set({'wellness': prefs.toMap()}, SetOptions(merge: true));
+    await _audit(uid, 'profile.updated');
+  }
+
   Future<void> acceptConsent(String uid, int version) async {
     await _doc(uid).set({
       'consentVersion': version,

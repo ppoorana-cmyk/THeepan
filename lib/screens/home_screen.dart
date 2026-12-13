@@ -75,6 +75,12 @@ class HomeScreen extends ConsumerWidget {
             note: 'Upcoming visits and reminders',
             onTap: () => context.push('/appointments'),
           ),
+          _Action(
+            icon: Icons.local_library_outlined,
+            label: 'Wellness information',
+            note: 'General guidance with sources',
+            onTap: () => context.push('/wellness'),
+          ),
           const SizedBox(height: 16),
           const SafetyBanner(),
         ],

@@ -37,4 +37,19 @@ class ActivityRepository {
   Future<void> record(String uid, String action, Map<String, Object?> ids) =>
       _col(uid)
           .add({'action': action, ...ids, 'at': FieldValue.serverTimestamp()});
+
+  /// A user's report about a wellness article, kept for the content
+  /// correction process (SRS 5). Stored in users/{uid}/contentReports.
+  Future<void> reportContent(
+    String uid, {
+    required String articleId,
+    required String message,
+  }) async {
+    await _db.collection('users').doc(uid).collection('contentReports').add({
+      'articleId': articleId,
+      'message': message,
+      'at': FieldValue.serverTimestamp(),
+    });
+    await record(uid, 'wellness.reported', {'articleId': articleId});
+  }
 }
