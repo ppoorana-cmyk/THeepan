@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_health_records/demo.dart';
+import 'package:personal_health_records/widgets/session_timeout.dart';
 import 'package:personal_health_records/main.dart';
 import 'package:personal_health_records/providers.dart';
 import 'package:personal_health_records/router.dart';
@@ -14,7 +15,12 @@ void main() {
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
 
-    final container = ProviderContainer(overrides: demoOverrides());
+    final container = ProviderContainer(
+      overrides: [
+        ...demoOverrides(),
+        sessionTimeoutProvider.overrideWithValue(null),
+      ],
+    );
     addTearDown(container.dispose);
     await container.read(authServiceProvider).signIn('a@b.co', 'pw123456');
     final uid = container.read(authServiceProvider).currentUser!.uid;

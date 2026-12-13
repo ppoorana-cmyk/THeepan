@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_health_records/demo.dart';
+import 'package:personal_health_records/widgets/session_timeout.dart';
 import 'package:personal_health_records/main.dart';
 
 void main() {
@@ -10,7 +11,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: demoOverrides(),
+        overrides: [
+          ...demoOverrides(),
+          sessionTimeoutProvider.overrideWithValue(null),
+        ],
         child: const HealthRecordsApp(),
       ),
     );

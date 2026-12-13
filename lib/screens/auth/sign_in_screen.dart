@@ -6,6 +6,7 @@ import '../../demo.dart';
 import '../../providers.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/form_helpers.dart';
+import '../../widgets/session_timeout.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key});
@@ -31,6 +32,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     setState(() => _busy = true);
     try {
       await ref.read(authServiceProvider).signIn(_email.text, _password.text);
+      ref.read(signedOutForInactivityProvider.notifier).state = false;
     } catch (e) {
       if (mounted) showError(context, describeAuthError(e));
     } finally {
@@ -48,6 +50,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           style: Theme.of(context).textTheme.headlineMedium,
           textAlign: TextAlign.center,
         ),
+        if (ref.watch(signedOutForInactivityProvider)) ...[
+          const SizedBox(height: 12),
+          Semantics(
+            liveRegion: true,
+            child: const Card(
+              child: Padding(
+                padding: EdgeInsets.all(12),
+                child: Text(
+                  'You were signed out after 15 minutes without activity, '
+                  'to protect your information. Sign in again to continue.',
+                ),
+              ),
+            ),
+          ),
+        ],
         if (kDemoMode) ...[
           const SizedBox(height: 12),
           const Card(
