@@ -14,6 +14,10 @@ import 'screens/documents/document_edit_screen.dart';
 import 'screens/documents/documents_list_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/vision/vision_compare_screen.dart';
+import 'screens/vision/vision_detail_screen.dart';
+import 'screens/vision/vision_edit_screen.dart';
+import 'screens/vision/vision_history_screen.dart';
 
 const _publicRoutes = {'/sign-in', '/sign-up', '/forgot-password'};
 
@@ -81,6 +85,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/records/:id/edit',
         builder: (_, s) =>
             DocumentEditScreen(documentId: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/vision', builder: (_, _) => const VisionHistoryScreen()),
+      GoRoute(path: '/vision/new', builder: (_, _) => const VisionEditScreen()),
+      GoRoute(
+        path: '/vision/compare',
+        builder: (_, s) => VisionCompareScreen(
+          a: s.uri.queryParameters['a'] ?? '',
+          b: s.uri.queryParameters['b'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/vision/:id',
+        builder: (_, s) => VisionDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/vision/:id/edit',
+        builder: (_, s) => VisionEditScreen(id: s.pathParameters['id']!),
       ),
     ],
   );

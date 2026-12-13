@@ -7,6 +7,7 @@ import 'providers.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
 import 'services/profile_repository.dart';
+import 'services/vision_repository.dart';
 
 /// Build with `--dart-define=DEMO=true` to run without a Firebase project.
 /// Everything is kept in memory and lost on reload. Any email and password
@@ -20,6 +21,7 @@ List<Override> demoOverrides() {
   return [
     authServiceProvider.overrideWithValue(AuthService(auth)),
     profileRepositoryProvider.overrideWithValue(ProfileRepository(db)),
+    visionRepositoryProvider.overrideWithValue(VisionRepository(db)),
     documentRepositoryProvider.overrideWithValue(
       DocumentRepository(db, storage),
     ),
