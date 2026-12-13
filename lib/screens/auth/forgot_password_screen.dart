@@ -43,12 +43,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       title: 'Reset password',
       children: _sent
           ? const [
-              Text('If an account exists for that email, a reset link is on '
-                  'its way. Check your inbox and spam folder.'),
+              Text(
+                'If an account exists for that email, a reset link is on '
+                'its way. Check your inbox and spam folder.',
+              ),
             ]
           : [
-              const Text('Enter your email and we will send a link to reset '
-                  'your password.'),
+              const Text(
+                'Enter your email and we will send a link to reset '
+                'your password.',
+              ),
               const SizedBox(height: 16),
               Form(
                 key: _form,
@@ -62,7 +66,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 20),
               FilledButton(
-                  onPressed: _submit, child: const Text('Send reset link')),
+                onPressed: _submit,
+                child: const Text('Send reset link'),
+              ),
             ],
     );
   }

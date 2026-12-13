@@ -54,20 +54,19 @@ class UserProfile {
   /// Plain map; dates are stored as milliseconds since epoch (UTC) so the
   /// model stays independent of the Firestore SDK and is easy to test/export.
   Map<String, Object?> toMap() => {
-        'displayName': displayName,
-        'dateOfBirth': dateOfBirth?.toUtc().millisecondsSinceEpoch,
-        'unitSystem': unitSystem.name,
-        'timeZone': timeZone,
-        'emergencyContactName': emergencyContactName,
-        'emergencyContactPhone': emergencyContactPhone,
-        'consentVersion': consentVersion,
-        'consentAcceptedAt': consentAcceptedAt?.toUtc().millisecondsSinceEpoch,
-      };
+    'displayName': displayName,
+    'dateOfBirth': dateOfBirth?.toUtc().millisecondsSinceEpoch,
+    'unitSystem': unitSystem.name,
+    'timeZone': timeZone,
+    'emergencyContactName': emergencyContactName,
+    'emergencyContactPhone': emergencyContactPhone,
+    'consentVersion': consentVersion,
+    'consentAcceptedAt': consentAcceptedAt?.toUtc().millisecondsSinceEpoch,
+  };
 
   factory UserProfile.fromMap(String uid, Map<String, Object?> map) {
-    DateTime? date(Object? v) => v is int
-        ? DateTime.fromMillisecondsSinceEpoch(v, isUtc: true)
-        : null;
+    DateTime? date(Object? v) =>
+        v is int ? DateTime.fromMillisecondsSinceEpoch(v, isUtc: true) : null;
     return UserProfile(
       uid: uid,
       displayName: (map['displayName'] as String?) ?? '',

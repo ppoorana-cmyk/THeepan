@@ -44,40 +44,47 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     return NarrowPage(
       title: 'Create account',
       children: [
-        const Text('This first version is for adults managing their own '
-            'records.'),
+        const Text(
+          'This first version is for adults managing their own '
+          'records.',
+        ),
         const SizedBox(height: 16),
         Form(
           key: _form,
           child: AutofillGroup(
-            child: Column(children: [
-              TextFormField(
-                controller: _email,
-                decoration: const InputDecoration(labelText: 'Email'),
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                validator: emailField,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _password,
-                decoration: const InputDecoration(
-                    labelText: 'Password', helperText: 'At least 8 characters'),
-                obscureText: true,
-                autofillHints: const [AutofillHints.newPassword],
-                validator: passwordField,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _confirm,
-                decoration:
-                    const InputDecoration(labelText: 'Confirm password'),
-                obscureText: true,
-                validator: (v) =>
-                    v != _password.text ? 'Passwords do not match' : null,
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ]),
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: _email,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: emailField,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _password,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    helperText: 'At least 8 characters',
+                  ),
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.newPassword],
+                  validator: passwordField,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _confirm,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm password',
+                  ),
+                  obscureText: true,
+                  validator: (v) =>
+                      v != _password.text ? 'Passwords do not match' : null,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 20),

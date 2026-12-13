@@ -13,7 +13,9 @@ class AuthService {
 
   Future<void> signUp(String email, String password) async {
     final cred = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(), password: password);
+      email: email.trim(),
+      password: password,
+    );
     await cred.user?.sendEmailVerification();
   }
 
@@ -34,7 +36,10 @@ class AuthService {
     );
   }
 
-  Future<void> changePassword(String currentPassword, String newPassword) async {
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     await reauthenticate(currentPassword);
     await _auth.currentUser!.updatePassword(newPassword);
   }

@@ -15,11 +15,20 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   static const _timeZones = [
-    'America/St_Johns', 'America/Halifax', 'America/Toronto',
-    'America/Winnipeg', 'America/Regina', 'America/Edmonton',
-    'America/Vancouver', 'America/New_York', 'America/Chicago',
-    'America/Denver', 'America/Phoenix', 'America/Los_Angeles',
-    'America/Anchorage', 'Pacific/Honolulu',
+    'America/St_Johns',
+    'America/Halifax',
+    'America/Toronto',
+    'America/Winnipeg',
+    'America/Regina',
+    'America/Edmonton',
+    'America/Vancouver',
+    'America/New_York',
+    'America/Chicago',
+    'America/Denver',
+    'America/Phoenix',
+    'America/Los_Angeles',
+    'America/Anchorage',
+    'Pacific/Honolulu',
   ];
 
   final _form = GlobalKey<FormState>();
@@ -67,14 +76,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      await ref.read(profileRepositoryProvider).save(base.copyWith(
-            displayName: _name.text.trim(),
-            dateOfBirth: _dob,
-            unitSystem: _units,
-            timeZone: _tz,
-            emergencyContactName: _ecName.text.trim(),
-            emergencyContactPhone: _ecPhone.text.trim(),
-          ));
+      await ref
+          .read(profileRepositoryProvider)
+          .save(
+            base.copyWith(
+              displayName: _name.text.trim(),
+              dateOfBirth: _dob,
+              unitSystem: _units,
+              timeZone: _tz,
+              emergencyContactName: _ecName.text.trim(),
+              emergencyContactPhone: _ecPhone.text.trim(),
+            ),
+          );
       if (mounted) showError(context, 'Profile saved');
     } catch (_) {
       // Form fields keep their values so nothing typed is lost (SRS 7).
@@ -89,66 +102,71 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final user = ref.watch(authStateProvider).value;
     final profile = ref.watch(profileProvider).value;
     _load(profile);
-    final base = profile ??
-        UserProfile(uid: user?.uid ?? '', displayName: '');
+    final base = profile ?? UserProfile(uid: user?.uid ?? '', displayName: '');
 
     return NarrowPage(
       title: 'Profile and settings',
       children: [
         Form(
           key: _form,
-          child: Column(children: [
-            TextFormField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: 'Name'),
-              validator: (v) => requiredField(v, 'name'),
-            ),
-            const SizedBox(height: 12),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Date of birth'),
-              subtitle: Text(_dob == null
-                  ? 'Not set'
-                  : DateFormat.yMMMMd().format(_dob!)),
-              trailing: const Icon(Icons.edit_calendar_outlined),
-              onTap: _pickDob,
-            ),
-            DropdownButtonFormField<UnitSystem>(
-              initialValue: _units,
-              decoration: const InputDecoration(labelText: 'Units'),
-              items: [
-                for (final u in UnitSystem.values)
-                  DropdownMenuItem(value: u, child: Text(u.label)),
-              ],
-              onChanged: (v) => setState(() => _units = v ?? _units),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _tz,
-              decoration: const InputDecoration(labelText: 'Time zone'),
-              items: [
-                for (final tz in _timeZones)
-                  DropdownMenuItem(value: tz, child: Text(tz)),
-              ],
-              onChanged: (v) => setState(() => _tz = v ?? _tz),
-            ),
-            const SizedBox(height: 24),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Emergency contact (optional)',
-                  style: Theme.of(context).textTheme.titleMedium),
-            ),
-            TextFormField(
-              controller: _ecName,
-              decoration: const InputDecoration(labelText: 'Contact name'),
-            ),
-            TextFormField(
-              controller: _ecPhone,
-              decoration: const InputDecoration(
-                  labelText: 'Contact phone', hintText: '+1 555 123 4567'),
-              keyboardType: TextInputType.phone,
-            ),
-          ]),
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _name,
+                decoration: const InputDecoration(labelText: 'Name'),
+                validator: (v) => requiredField(v, 'name'),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Date of birth'),
+                subtitle: Text(
+                  _dob == null ? 'Not set' : DateFormat.yMMMMd().format(_dob!),
+                ),
+                trailing: const Icon(Icons.edit_calendar_outlined),
+                onTap: _pickDob,
+              ),
+              DropdownButtonFormField<UnitSystem>(
+                initialValue: _units,
+                decoration: const InputDecoration(labelText: 'Units'),
+                items: [
+                  for (final u in UnitSystem.values)
+                    DropdownMenuItem(value: u, child: Text(u.label)),
+                ],
+                onChanged: (v) => setState(() => _units = v ?? _units),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _tz,
+                decoration: const InputDecoration(labelText: 'Time zone'),
+                items: [
+                  for (final tz in _timeZones)
+                    DropdownMenuItem(value: tz, child: Text(tz)),
+                ],
+                onChanged: (v) => setState(() => _tz = v ?? _tz),
+              ),
+              const SizedBox(height: 24),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Emergency contact (optional)',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              TextFormField(
+                controller: _ecName,
+                decoration: const InputDecoration(labelText: 'Contact name'),
+              ),
+              TextFormField(
+                controller: _ecPhone,
+                decoration: const InputDecoration(
+                  labelText: 'Contact phone',
+                  hintText: '+1 555 123 4567',
+                ),
+                keyboardType: TextInputType.phone,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 24),
         FilledButton(

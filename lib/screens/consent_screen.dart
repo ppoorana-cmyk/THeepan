@@ -34,39 +34,54 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     Widget point(String title, String body) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: text.titleMedium),
-            const SizedBox(height: 4),
-            Text(body),
-          ]),
-        );
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.titleMedium),
+          const SizedBox(height: 4),
+          Text(body),
+        ],
+      ),
+    );
     return NarrowPage(
       title: 'How your information is used',
       children: [
-        point('What we store',
-            'The records, prescriptions, medications, reminders and '
-                'measurements you choose to add, plus your profile settings.'),
-        point('Why',
-            'Only to show your information back to you, send the reminders '
-                'you set up, and create exports you ask for.'),
-        point('Who can see it',
-            'Only you. Your information is encrypted in transit and at rest. '
-                'Support staff access is limited and logged. Health content is '
-                'never included in analytics or crash reports.'),
-        point('Your control',
-            'You can export your information or delete your account at any '
-                'time from Settings.'),
-        point('What this app is not',
-            'It does not diagnose, prescribe, or replace your healthcare '
-                'professionals, and it is not an emergency service.'),
+        point(
+          'What we store',
+          'The records, prescriptions, medications, reminders and '
+              'measurements you choose to add, plus your profile settings.',
+        ),
+        point(
+          'Why',
+          'Only to show your information back to you, send the reminders '
+              'you set up, and create exports you ask for.',
+        ),
+        point(
+          'Who can see it',
+          'Only you. Your information is encrypted in transit and at rest. '
+              'Support staff access is limited and logged. Health content is '
+              'never included in analytics or crash reports.',
+        ),
+        point(
+          'Your control',
+          'You can export your information or delete your account at any '
+              'time from Settings.',
+        ),
+        point(
+          'What this app is not',
+          'It does not diagnose, prescribe, or replace your healthcare '
+              'professionals, and it is not an emergency service.',
+        ),
         CheckboxListTile(
           value: _agreed,
           onChanged: (v) => setState(() => _agreed = v ?? false),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
-          title: const Text('I understand and agree to how my information '
-              'is used.'),
+          title: const Text(
+            'I understand and agree to how my information '
+            'is used.',
+          ),
         ),
         const SizedBox(height: 12),
         FilledButton(

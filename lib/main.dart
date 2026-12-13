@@ -24,7 +24,9 @@ class HealthRecordsApp extends ConsumerWidget {
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF00796B), brightness: Brightness.dark),
+          seedColor: const Color(0xFF00796B),
+          brightness: Brightness.dark,
+        ),
       ),
       routerConfig: ref.watch(routerProvider),
     );

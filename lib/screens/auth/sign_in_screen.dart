@@ -42,32 +42,38 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return NarrowPage(
       title: 'Sign in',
       children: [
-        Text('My Health Records',
-            style: Theme.of(context).textTheme.headlineMedium,
-            textAlign: TextAlign.center),
+        Text(
+          'My Health Records',
+          style: Theme.of(context).textTheme.headlineMedium,
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 24),
         Form(
           key: _form,
           child: AutofillGroup(
-            child: Column(children: [
-              TextFormField(
-                controller: _email,
-                decoration: const InputDecoration(
-                    labelText: 'Email', hintText: 'you@example.com'),
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                validator: emailField,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _password,
-                decoration: const InputDecoration(labelText: 'Password'),
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                validator: (v) => requiredField(v, 'password'),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ]),
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: _email,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'you@example.com',
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: emailField,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _password,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.password],
+                  validator: (v) => requiredField(v, 'password'),
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -75,7 +81,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox.square(
-                  dimension: 20, child: CircularProgressIndicator())
+                  dimension: 20,
+                  child: CircularProgressIndicator(),
+                )
               : const Text('Sign in'),
         ),
         TextButton(
