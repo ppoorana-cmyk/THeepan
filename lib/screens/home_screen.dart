@@ -53,10 +53,11 @@ class HomeScreen extends ConsumerWidget {
             label: "Today's reminders",
             note: 'Coming in Phase 3',
           ),
-          const _Action(
+          _Action(
             icon: Icons.visibility_outlined,
             label: 'Vision history',
-            note: 'Coming in Phase 2',
+            note: 'Eye prescriptions and comparisons',
+            onTap: () => context.push('/vision'),
           ),
           const SizedBox(height: 16),
           const SafetyBanner(),

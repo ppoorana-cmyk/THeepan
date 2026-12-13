@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models/health_document.dart';
 import 'models/user_profile.dart';
+import 'models/vision_prescription.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
 import 'services/profile_repository.dart';
+import 'services/vision_repository.dart';
 
 /// Bump when the data-use notice changes so users re-accept it.
 const currentConsentVersion = 1;
@@ -48,4 +50,14 @@ final documentProvider = StreamProvider.family<HealthDocument?, String>((
   final user = ref.watch(authStateProvider).value;
   if (user == null) return Stream.value(null);
   return ref.watch(documentRepositoryProvider).watch(user.uid, id);
+});
+
+final visionRepositoryProvider = Provider<VisionRepository>(
+  (ref) => VisionRepository(FirebaseFirestore.instance),
+);
+
+final visionProvider = StreamProvider<List<VisionPrescription>>((ref) {
+  final user = ref.watch(authStateProvider).value;
+  if (user == null) return Stream.value(const []);
+  return ref.watch(visionRepositoryProvider).watchAll(user.uid);
 });
