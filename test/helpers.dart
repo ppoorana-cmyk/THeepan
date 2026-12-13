@@ -32,7 +32,9 @@ Future<ProviderContainer> pumpApp(
   if (signedIn) {
     await c.read(authServiceProvider).signIn('alex@example.com', 'pw123456');
     if (consented) {
-      await c.read(profileRepositoryProvider).acceptConsent(uid(c), 1);
+      await c
+          .read(profileRepositoryProvider)
+          .acceptConsent(uid(c), currentConsentVersion);
     }
   }
   await tester.pumpWidget(

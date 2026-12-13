@@ -50,7 +50,10 @@ void main() {
     final cont = find.widgetWithText(FilledButton, 'Continue');
     await tester.ensureVisible(cont);
     expect(tester.widget<FilledButton>(cont).onPressed, isNull);
-    await tapVisible(tester, find.byType(Checkbox));
+    await tapVisible(tester, find.byType(Checkbox).last);
+    // Both boxes are needed, including the adults-only confirmation.
+    expect(tester.widget<FilledButton>(cont).onPressed, isNull);
+    await tapVisible(tester, find.byType(Checkbox).first);
     await tapVisible(tester, cont);
     expect(find.text('Hi there'), findsOneWidget);
     expect(find.textContaining('not an emergency service'), findsOneWidget);

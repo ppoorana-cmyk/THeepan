@@ -27,9 +27,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('How your information is used'), findsOneWidget);
-    await tester.ensureVisible(find.byType(Checkbox));
-    await tester.tap(find.byType(Checkbox));
-    await tester.pump();
+    for (final box in [
+      find.byType(Checkbox).first,
+      find.byType(Checkbox).last,
+    ]) {
+      await tester.ensureVisible(box);
+      await tester.tap(box);
+      await tester.pump();
+    }
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();

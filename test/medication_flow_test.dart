@@ -24,7 +24,9 @@ void main() {
     addTearDown(container.dispose);
     await container.read(authServiceProvider).signIn('a@b.co', 'pw123456');
     final uid = container.read(authServiceProvider).currentUser!.uid;
-    await container.read(profileRepositoryProvider).acceptConsent(uid, 1);
+    await container
+        .read(profileRepositoryProvider)
+        .acceptConsent(uid, currentConsentVersion);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(

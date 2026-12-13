@@ -1,9 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:personal_health_records/providers.dart';
 import 'package:personal_health_records/models/user_profile.dart';
 import 'package:personal_health_records/router.dart';
 
 void main() {
-  const consented = UserProfile(uid: 'u', displayName: 'A', consentVersion: 1);
+  const consented = UserProfile(
+    uid: 'u',
+    displayName: 'A',
+    consentVersion: currentConsentVersion,
+  );
   const notConsented = UserProfile(uid: 'u', displayName: 'A');
 
   String? go(

@@ -24,7 +24,8 @@ import 'services/profile_repository.dart';
 import 'services/vision_repository.dart';
 
 /// Bump when the data-use notice changes so users re-accept it.
-const currentConsentVersion = 1;
+/// Version 2 adds the adults-only, own-records confirmation (SRS 2).
+const currentConsentVersion = 2;
 
 final authServiceProvider = Provider<AuthService>(
   (ref) => AuthService(FirebaseAuth.instance),

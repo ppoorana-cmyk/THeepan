@@ -13,6 +13,7 @@ class ConsentScreen extends ConsumerStatefulWidget {
 
 class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _agreed = false;
+  bool _adult = false;
   bool _busy = false;
 
   Future<void> _accept() async {
@@ -74,6 +75,19 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
               'professionals, and it is not an emergency service.',
         ),
         CheckboxListTile(
+          value: _adult,
+          onChanged: (v) => setState(() => _adult = v ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          title: const Text(
+            'I am 18 or older and this account is for my own records.',
+          ),
+          subtitle: const Text(
+            'Accounts for children, or shared with family or caregivers, '
+            'are not available yet.',
+          ),
+        ),
+        CheckboxListTile(
           value: _agreed,
           onChanged: (v) => setState(() => _agreed = v ?? false),
           controlAffinity: ListTileControlAffinity.leading,
@@ -85,7 +99,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         ),
         const SizedBox(height: 12),
         FilledButton(
-          onPressed: _agreed && !_busy ? _accept : null,
+          onPressed: _agreed && _adult && !_busy ? _accept : null,
           child: const Text('Continue'),
         ),
         TextButton(
