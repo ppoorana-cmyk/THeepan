@@ -604,6 +604,8 @@ String describeAuditAction(String action) {
       return 'Accepted the data-use notice';
     case 'export.created':
       return 'Created an export of your information';
+    case 'wellness.reported':
+      return 'Reported a problem with a wellness article';
     case 'account.deletion_requested':
       return 'Asked to delete the account';
   }

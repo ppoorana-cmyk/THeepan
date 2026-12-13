@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/measurement.dart';
+import '../../models/user_profile.dart';
 import '../../providers.dart';
 import '../../widgets/form_helpers.dart';
 
@@ -30,6 +31,19 @@ class _MeasurementEditScreenState extends ConsumerState<MeasurementEditScreen> {
   bool _busy = false;
 
   bool get _isNew => widget.id == null;
+
+  /// New readings start in the units chosen in the profile.
+  MeasurementUnit _defaultUnit(MeasurementType t) {
+    final imperial =
+        ref.read(profileProvider).value?.unitSystem == UnitSystem.imperial;
+    return imperial && t.units.length > 1 ? t.units[1] : t.units.first;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isNew) _unit = _defaultUnit(_type);
+  }
 
   @override
   void dispose() {
@@ -182,7 +196,7 @@ class _MeasurementEditScreenState extends ConsumerState<MeasurementEditScreen> {
                   onChanged: _isNew
                       ? (t) => setState(() {
                           _type = t!;
-                          _unit = t.units.first;
+                          _unit = _defaultUnit(t);
                         })
                       : null,
                 ),

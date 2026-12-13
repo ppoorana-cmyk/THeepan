@@ -36,6 +36,7 @@ const userCollections = [
   'doseLogs',
   'measurements',
   'appointments',
+  'contentReports',
   'audit',
 ];
 
