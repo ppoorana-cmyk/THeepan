@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
@@ -149,6 +151,9 @@ class MedicationRepository {
 
   Future<String> receiptUrl(Attachment a) =>
       _storage.ref(a.storagePath).getDownloadURL();
+
+  Future<Uint8List?> receiptBytes(Attachment a) =>
+      _storage.ref(a.storagePath).getData(UploadPolicy.maxBytes);
 
   String newReminderId(String uid) => _reminders(uid).doc().id;
 

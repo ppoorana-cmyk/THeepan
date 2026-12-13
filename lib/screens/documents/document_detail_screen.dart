@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/health_document.dart';
 import '../../providers.dart';
+import '../../services/file_opener.dart';
 import '../../widgets/form_helpers.dart';
 
 class DocumentDetailScreen extends ConsumerWidget {
@@ -160,13 +160,23 @@ class _AttachmentViewState extends ConsumerState<_AttachmentView> {
   }
 
   Future<void> _open() async {
+    final repo = ref.read(documentRepositoryProvider);
+    final a = widget.attachment;
     try {
-      final url = await ref
-          .read(documentRepositoryProvider)
-          .downloadUrl(widget.attachment);
-      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    } catch (_) {
-      if (mounted) showError(context, 'Could not open the file.');
+      await openAttachment(
+        loadBytes: () => repo.downloadBytes(a),
+        loadUrl: () => repo.downloadUrl(a),
+        contentType: a.contentType,
+      );
+    } catch (e) {
+      if (mounted) {
+        showError(
+          context,
+          e is UnsupportedError
+              ? e.message ?? 'Could not open the file.'
+              : 'Could not open the file. Check your connection and try again.',
+        );
+      }
     }
   }
 

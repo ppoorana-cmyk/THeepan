@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/medication.dart';
 import '../../providers.dart';
+import '../../services/file_opener.dart';
 import '../../widgets/form_helpers.dart';
 
 class MedicationDetailScreen extends ConsumerWidget {
@@ -228,11 +228,12 @@ class MedicationDetailScreen extends ConsumerWidget {
                               tooltip: 'Open receipt',
                               icon: const Icon(Icons.image_outlined),
                               onPressed: () async {
+                                final a = p.receipt!;
                                 try {
-                                  final url = await repo.receiptUrl(p.receipt!);
-                                  await launchUrl(
-                                    Uri.parse(url),
-                                    mode: LaunchMode.externalApplication,
+                                  await openAttachment(
+                                    loadBytes: () => repo.receiptBytes(a),
+                                    loadUrl: () => repo.receiptUrl(a),
+                                    contentType: a.contentType,
                                   );
                                 } catch (_) {
                                   if (context.mounted) {
