@@ -5,7 +5,12 @@ class AuthService {
   AuthService(this._auth);
   final FirebaseAuth _auth;
 
-  Stream<User?> authStateChanges() => _auth.authStateChanges();
+  /// Emits the current user first so listeners never wait on the first event.
+  Stream<User?> authStateChanges() async* {
+    yield _auth.currentUser;
+    yield* _auth.authStateChanges();
+  }
+
   User? get currentUser => _auth.currentUser;
 
   Future<void> signIn(String email, String password) =>

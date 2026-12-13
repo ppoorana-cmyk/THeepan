@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../demo.dart';
 import '../../providers.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/form_helpers.dart';
@@ -47,6 +48,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           style: Theme.of(context).textTheme.headlineMedium,
           textAlign: TextAlign.center,
         ),
+        if (kDemoMode) ...[
+          const SizedBox(height: 12),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'Demo mode: any email and password works. Nothing '
+                'is saved, and data is cleared when you reload the page. '
+                'Do not enter real health information.',
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
         Form(
           key: _form,
