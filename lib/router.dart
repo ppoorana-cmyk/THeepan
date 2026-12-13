@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'models/measurement.dart';
 import 'models/user_profile.dart';
 import 'providers.dart';
+import 'screens/appointments/appointment_edit_screen.dart';
+import 'screens/appointments/appointments_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
@@ -18,6 +21,8 @@ import 'screens/medications/medication_edit_screen.dart';
 import 'screens/medications/medications_list_screen.dart';
 import 'screens/medications/purchase_edit_screen.dart';
 import 'screens/medications/reminder_edit_screen.dart';
+import 'screens/measurements/measurement_edit_screen.dart';
+import 'screens/measurements/measurements_screen.dart';
 import 'screens/medications/today_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/vision/vision_compare_screen.dart';
@@ -108,6 +113,36 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/vision/:id/edit',
         builder: (_, s) => VisionEditScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/measurements',
+        builder: (_, s) => MeasurementsScreen(
+          initialType: s.uri.queryParameters['type'] == null
+              ? null
+              : MeasurementType.fromName(s.uri.queryParameters['type']),
+        ),
+      ),
+      GoRoute(
+        path: '/measurements/new',
+        builder: (_, s) => MeasurementEditScreen(
+          type: MeasurementType.fromName(s.uri.queryParameters['type']),
+        ),
+      ),
+      GoRoute(
+        path: '/measurements/:id/edit',
+        builder: (_, s) => MeasurementEditScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/appointments',
+        builder: (_, _) => const AppointmentsScreen(),
+      ),
+      GoRoute(
+        path: '/appointments/new',
+        builder: (_, _) => const AppointmentEditScreen(),
+      ),
+      GoRoute(
+        path: '/appointments/:id/edit',
+        builder: (_, s) => AppointmentEditScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
       GoRoute(

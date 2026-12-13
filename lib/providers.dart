@@ -3,12 +3,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'models/appointment.dart';
 import 'models/health_document.dart';
+import 'models/measurement.dart';
 import 'models/medication.dart';
 import 'models/user_profile.dart';
 import 'models/vision_prescription.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
+import 'services/measurement_repository.dart';
 import 'services/medication_repository.dart';
 import 'services/notification_service.dart';
 import 'services/profile_repository.dart';
@@ -109,4 +112,24 @@ final doseLogsProvider = StreamProvider.family<Map<String, DoseLog>, DateTime>((
   final uid = _uid(ref);
   if (uid == null) return Stream.value(const {});
   return ref.watch(medicationRepositoryProvider).watchLogsOn(uid, day);
+});
+
+final measurementRepositoryProvider = Provider<MeasurementRepository>(
+  (ref) => MeasurementRepository(FirebaseFirestore.instance),
+);
+
+final measurementsProvider = StreamProvider<List<Measurement>>((ref) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(measurementRepositoryProvider).watchAll(uid);
+});
+
+final appointmentRepositoryProvider = Provider<AppointmentRepository>(
+  (ref) => AppointmentRepository(FirebaseFirestore.instance),
+);
+
+final appointmentsProvider = StreamProvider<List<Appointment>>((ref) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(appointmentRepositoryProvider).watchAll(uid);
 });
