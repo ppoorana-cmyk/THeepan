@@ -13,6 +13,12 @@ import 'screens/documents/document_detail_screen.dart';
 import 'screens/documents/document_edit_screen.dart';
 import 'screens/documents/documents_list_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/medications/medication_detail_screen.dart';
+import 'screens/medications/medication_edit_screen.dart';
+import 'screens/medications/medications_list_screen.dart';
+import 'screens/medications/purchase_edit_screen.dart';
+import 'screens/medications/reminder_edit_screen.dart';
+import 'screens/medications/today_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/vision/vision_compare_screen.dart';
 import 'screens/vision/vision_detail_screen.dart';
@@ -102,6 +108,40 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/vision/:id/edit',
         builder: (_, s) => VisionEditScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+      GoRoute(
+        path: '/medications',
+        builder: (_, _) => const MedicationsListScreen(),
+      ),
+      GoRoute(
+        path: '/medications/new',
+        builder: (_, _) => const MedicationEditScreen(),
+      ),
+      GoRoute(
+        path: '/medications/:id',
+        builder: (_, s) => MedicationDetailScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/medications/:id/edit',
+        builder: (_, s) => MedicationEditScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/medications/:id/reminders/new',
+        builder: (_, s) =>
+            ReminderEditScreen(medicationId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/medications/:id/reminders/:rid',
+        builder: (_, s) => ReminderEditScreen(
+          medicationId: s.pathParameters['id']!,
+          reminderId: s.pathParameters['rid']!,
+        ),
+      ),
+      GoRoute(
+        path: '/medications/:id/purchases/new',
+        builder: (_, s) =>
+            PurchaseEditScreen(medicationId: s.pathParameters['id']!),
       ),
     ],
   );

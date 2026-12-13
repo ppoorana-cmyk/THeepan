@@ -127,6 +127,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: _pickDob,
               ),
               DropdownButtonFormField<UnitSystem>(
+                isExpanded: true,
                 initialValue: _units,
                 decoration: const InputDecoration(labelText: 'Units'),
                 items: [
@@ -137,6 +138,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _tz,
                 decoration: const InputDecoration(labelText: 'Time zone'),
                 items: [
