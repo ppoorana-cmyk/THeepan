@@ -1,0 +1,75 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../providers.dart';
+import '../widgets/safety_banner.dart';
+
+/// SRS 7: key actions (medications, add record, reminders) on the main screen.
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(profileProvider).value;
+    final name = (profile?.displayName.isNotEmpty ?? false)
+        ? profile!.displayName
+        : 'there';
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Health Records'),
+        actions: [
+          IconButton(
+            tooltip: 'Profile and settings',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.push('/profile'),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text('Hi $name', style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 16),
+          const _Action(
+              icon: Icons.note_add_outlined,
+              label: 'Add a record',
+              note: 'Coming in Phase 1'),
+          const _Action(
+              icon: Icons.medication_outlined,
+              label: 'My medications',
+              note: 'Coming in Phase 3'),
+          const _Action(
+              icon: Icons.alarm,
+              label: "Today's reminders",
+              note: 'Coming in Phase 3'),
+          const _Action(
+              icon: Icons.visibility_outlined,
+              label: 'Vision history',
+              note: 'Coming in Phase 2'),
+          const SizedBox(height: 16),
+          const SafetyBanner(),
+        ],
+      ),
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action({required this.icon, required this.label, required this.note});
+  final IconData icon;
+  final String label;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(label),
+        subtitle: Text(note),
+        enabled: false,
+      ),
+    );
+  }
+}
