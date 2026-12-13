@@ -15,6 +15,7 @@ class DocumentsListScreen extends ConsumerStatefulWidget {
 }
 
 class _DocumentsListScreenState extends ConsumerState<DocumentsListScreen> {
+  static const _all = '\u0000all';
   final _search = TextEditingController();
   DocumentFilter _filter = const DocumentFilter();
 
@@ -106,18 +107,20 @@ class _DocumentsListScreenState extends ConsumerState<DocumentsListScreen> {
                 ),
                 child: Row(
                   children: [
-                    PopupMenuButton<DocumentCategory?>(
+                    // A null menu value counts as "cancelled", so "All" uses
+                    // a sentinel.
+                    PopupMenuButton<String>(
                       tooltip: 'Filter by type',
-                      onSelected: (c) => c == null
+                      onSelected: (v) => v == _all
                           ? _set(clearCategory: true)
-                          : _set(category: c),
+                          : _set(category: DocumentCategory.fromName(v)),
                       itemBuilder: (_) => [
                         const PopupMenuItem(
-                          value: null,
+                          value: _all,
                           child: Text('All types'),
                         ),
                         for (final c in DocumentCategory.values)
-                          PopupMenuItem(value: c, child: Text(c.label)),
+                          PopupMenuItem(value: c.name, child: Text(c.label)),
                       ],
                       child: Chip(
                         avatar: const Icon(Icons.category_outlined, size: 18),
@@ -125,15 +128,15 @@ class _DocumentsListScreenState extends ConsumerState<DocumentsListScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    PopupMenuButton<String?>(
+                    PopupMenuButton<String>(
                       tooltip: 'Filter by provider',
                       enabled: providers.isNotEmpty,
-                      onSelected: (p) => p == null
+                      onSelected: (p) => p == _all
                           ? _set(clearProvider: true)
                           : _set(provider: p),
                       itemBuilder: (_) => [
                         const PopupMenuItem(
-                          value: null,
+                          value: _all,
                           child: Text('All providers'),
                         ),
                         for (final p in providers)
