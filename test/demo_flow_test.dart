@@ -31,7 +31,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('My Health Records'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('not an emergency service'),
+      200,
+    );
     expect(find.textContaining('not an emergency service'), findsOneWidget);
+    await tester.ensureVisible(find.text('My records'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('My records'));
     await tester.pumpAndSettle();

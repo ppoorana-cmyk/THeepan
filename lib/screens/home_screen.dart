@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers.dart';
 import '../widgets/safety_banner.dart';
+import 'appointments/appointments_screen.dart';
 
 /// SRS 7: key actions (medications, add record, reminders) on the main screen.
 class HomeScreen extends ConsumerWidget {
@@ -31,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
         children: [
           Text('Hi $name', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
+          const AppointmentReminderBanner(),
           _Action(
             icon: Icons.note_add_outlined,
             label: 'Add a record',
@@ -60,6 +62,18 @@ class HomeScreen extends ConsumerWidget {
             label: 'Vision history',
             note: 'Eye prescriptions and comparisons',
             onTap: () => context.push('/vision'),
+          ),
+          _Action(
+            icon: Icons.monitor_heart_outlined,
+            label: 'Measurements',
+            note: 'Weight, blood pressure and more over time',
+            onTap: () => context.push('/measurements'),
+          ),
+          _Action(
+            icon: Icons.event_outlined,
+            label: 'Appointments',
+            note: 'Upcoming visits and reminders',
+            onTap: () => context.push('/appointments'),
           ),
           const SizedBox(height: 16),
           const SafetyBanner(),

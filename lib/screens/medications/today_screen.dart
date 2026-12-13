@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/medication.dart';
 import '../../providers.dart';
 import '../../widgets/form_helpers.dart';
+import '../appointments/appointments_screen.dart';
 import 'reminder_notice.dart';
 
 /// Today's scheduled doses. The user marks each as taken or skipped; anything
@@ -47,6 +48,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              const AppointmentReminderBanner(),
               Row(
                 children: [
                   IconButton(
