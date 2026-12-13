@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'providers.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
+import 'services/medication_repository.dart';
 import 'services/profile_repository.dart';
 import 'services/vision_repository.dart';
 
@@ -22,6 +23,9 @@ List<Override> demoOverrides() {
     authServiceProvider.overrideWithValue(AuthService(auth)),
     profileRepositoryProvider.overrideWithValue(ProfileRepository(db)),
     visionRepositoryProvider.overrideWithValue(VisionRepository(db)),
+    medicationRepositoryProvider.overrideWithValue(
+      MedicationRepository(db, storage),
+    ),
     documentRepositoryProvider.overrideWithValue(
       DocumentRepository(db, storage),
     ),

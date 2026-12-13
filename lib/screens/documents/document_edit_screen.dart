@@ -182,6 +182,7 @@ class _DocumentEditScreenState extends ConsumerState<DocumentEditScreen> {
           child: Column(
             children: [
               DropdownButtonFormField<DocumentCategory>(
+                isExpanded: true,
                 initialValue: _category,
                 decoration: const InputDecoration(labelText: 'Type'),
                 items: [

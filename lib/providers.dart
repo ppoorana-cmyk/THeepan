@@ -4,10 +4,13 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models/health_document.dart';
+import 'models/medication.dart';
 import 'models/user_profile.dart';
 import 'models/vision_prescription.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
+import 'services/medication_repository.dart';
+import 'services/notification_service.dart';
 import 'services/profile_repository.dart';
 import 'services/vision_repository.dart';
 
@@ -60,4 +63,50 @@ final visionProvider = StreamProvider<List<VisionPrescription>>((ref) {
   final user = ref.watch(authStateProvider).value;
   if (user == null) return Stream.value(const []);
   return ref.watch(visionRepositoryProvider).watchAll(user.uid);
+});
+
+final medicationRepositoryProvider = Provider<MedicationRepository>(
+  (ref) => MedicationRepository(
+    FirebaseFirestore.instance,
+    FirebaseStorage.instance,
+  ),
+);
+
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => const InAppOnlyNotificationService(),
+);
+
+final notificationAvailabilityProvider =
+    FutureProvider<NotificationAvailability>(
+      (ref) => ref.watch(notificationServiceProvider).availability(),
+    );
+
+String? _uid(Ref ref) => ref.watch(authStateProvider).value?.uid;
+
+final medicationsProvider = StreamProvider<List<Medication>>((ref) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(medicationRepositoryProvider).watchMedications(uid);
+});
+
+final purchasesProvider = StreamProvider<List<Purchase>>((ref) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(medicationRepositoryProvider).watchPurchases(uid);
+});
+
+final remindersProvider = StreamProvider<List<ReminderSchedule>>((ref) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(medicationRepositoryProvider).watchReminders(uid);
+});
+
+/// Dose logs for a calendar day (local date, passed as y/m/d).
+final doseLogsProvider = StreamProvider.family<Map<String, DoseLog>, DateTime>((
+  ref,
+  day,
+) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const {});
+  return ref.watch(medicationRepositoryProvider).watchLogsOn(uid, day);
 });

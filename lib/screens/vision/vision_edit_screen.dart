@@ -208,6 +208,7 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
   Widget _baseDropdown(_EyeControllers e) => Padding(
     padding: const EdgeInsets.all(4),
     child: DropdownButtonFormField<PrismBase?>(
+      isExpanded: true,
       initialValue: e.base,
       isDense: true,
       decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -432,6 +433,7 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
                 ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(
+                isExpanded: true,
                 initialValue: _documentId,
                 decoration: const InputDecoration(
                   labelText: 'Link to an uploaded record (optional)',

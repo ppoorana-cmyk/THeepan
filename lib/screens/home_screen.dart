@@ -43,15 +43,17 @@ class HomeScreen extends ConsumerWidget {
             note: 'Search and view your documents',
             onTap: () => context.push('/records'),
           ),
-          const _Action(
+          _Action(
             icon: Icons.medication_outlined,
             label: 'My medications',
-            note: 'Coming in Phase 3',
+            note: 'Your list, purchases and reminders',
+            onTap: () => context.push('/medications'),
           ),
-          const _Action(
+          _Action(
             icon: Icons.alarm,
             label: "Today's reminders",
-            note: 'Coming in Phase 3',
+            note: 'Mark doses taken or skipped',
+            onTap: () => context.push('/today'),
           ),
           _Action(
             icon: Icons.visibility_outlined,
