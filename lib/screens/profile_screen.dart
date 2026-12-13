@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,6 +182,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             await ref.read(authServiceProvider).signOut();
           },
           child: const Text('Sign out'),
+        ),
+        const SizedBox(height: 24),
+        Semantics(
+          header: true,
+          child: Text(
+            'Your data',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.download_outlined),
+          title: const Text('Export your information'),
+          subtitle: const Text('Choose what to include and save a copy'),
+          onTap: () => context.push('/export'),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.history),
+          title: const Text('Activity log'),
+          subtitle: const Text('What was added, changed, opened or exported'),
+          onTap: () => context.push('/activity'),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            Icons.delete_forever_outlined,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          title: const Text('Delete account'),
+          subtitle: const Text('Permanently remove your account and data'),
+          onTap: () => context.push('/delete-account'),
         ),
       ],
     );

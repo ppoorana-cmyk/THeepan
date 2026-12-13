@@ -132,6 +132,10 @@ class DocumentRepository {
   Future<Uint8List?> downloadBytes(Attachment a) =>
       _storage.ref(a.storagePath).getData(UploadPolicy.maxBytes);
 
+  /// Opening a file is recorded in the activity log (SRS 6).
+  Future<void> recordFileOpened(String uid, String docId) =>
+      _audit(uid, 'document.file_opened', docId);
+
   Future<String> downloadUrl(Attachment a) =>
       _storage.ref(a.storagePath).getDownloadURL();
 
