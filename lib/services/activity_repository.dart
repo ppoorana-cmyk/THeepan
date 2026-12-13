@@ -1,10 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 
 /// One entry of the user's activity log. Entries hold the action, the time
 /// and record ids only, never health values.
 class ActivityEvent {
-  const ActivityEvent(this.action, this.at);
+  const ActivityEvent(this.action, this.at, [this.platform]);
   final String action;
+
+  /// For sign-ins: web, android, iOS and so on.
+  final String? platform;
 
   /// Null briefly while the server time is being set.
   final DateTime? at;
@@ -28,7 +32,7 @@ class ActivityRepository {
               final Timestamp t => t.toDate(),
               final DateTime t => t,
               _ => null,
-            }),
+            }, d.data()['platform'] as String?),
         ]..sort(
           (a, b) => (b.at ?? DateTime(9999)).compareTo(a.at ?? DateTime(9999)),
         ),
@@ -37,6 +41,12 @@ class ActivityRepository {
   Future<void> record(String uid, String action, Map<String, Object?> ids) =>
       _col(uid)
           .add({'action': action, ...ids, 'at': FieldValue.serverTimestamp()});
+
+  /// Sign-ins and other account events, with the kind of device only
+  /// (SRS 4: audit event access details). No IP address or device id.
+  Future<void> recordAccount(String uid, String action) => record(uid, action, {
+    'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
+  });
 
   /// A user's report about a wellness article, kept for the content
   /// correction process (SRS 5). Stored in users/{uid}/contentReports.

@@ -13,6 +13,7 @@ class ConsentScreen extends ConsumerStatefulWidget {
 
 class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _agreed = false;
+  bool _adult = false;
   bool _busy = false;
 
   Future<void> _accept() async {
@@ -32,20 +33,67 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return NarrowPage(
+      title: 'How your information is used',
+      children: [
+        const DataUseNotice(),
+        CheckboxListTile(
+          value: _adult,
+          onChanged: (v) => setState(() => _adult = v ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          title: const Text(
+            'I am 18 or older and this account is for my own records.',
+          ),
+          subtitle: const Text(
+            'Accounts for children, or shared with family or caregivers, '
+            'are not available yet.',
+          ),
+        ),
+        CheckboxListTile(
+          value: _agreed,
+          onChanged: (v) => setState(() => _agreed = v ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          title: const Text(
+            'I understand and agree to how my information '
+            'is used.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: _agreed && _adult && !_busy ? _accept : null,
+          child: const Text('Continue'),
+        ),
+        TextButton(
+          onPressed: () => ref.read(authServiceProvider).signOut(),
+          child: const Text('Not now, sign out'),
+        ),
+      ],
+    );
+  }
+}
+
+/// The data-use notice, shown before first use and any time from Profile.
+class DataUseNotice extends StatelessWidget {
+  const DataUseNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     Widget point(String title, String body) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: text.titleMedium),
+          Semantics(header: true, child: Text(title, style: text.titleMedium)),
           const SizedBox(height: 4),
           Text(body),
         ],
       ),
     );
-    return NarrowPage(
-      title: 'How your information is used',
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         point(
           'What we store',
@@ -65,32 +113,15 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
         ),
         point(
           'Your control',
-          'You can export your information or delete your account at any '
-              'time from Settings.',
+          'Under Profile, Your data, you can export your information, see '
+              'the activity log (sign-ins, changes, files opened and exports) '
+              'and delete your account at any time. Deleting your account is '
+              'also how you withdraw this consent.',
         ),
         point(
           'What this app is not',
           'It does not diagnose, prescribe, or replace your healthcare '
               'professionals, and it is not an emergency service.',
-        ),
-        CheckboxListTile(
-          value: _agreed,
-          onChanged: (v) => setState(() => _agreed = v ?? false),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-          title: const Text(
-            'I understand and agree to how my information '
-            'is used.',
-          ),
-        ),
-        const SizedBox(height: 12),
-        FilledButton(
-          onPressed: _agreed && !_busy ? _accept : null,
-          child: const Text('Continue'),
-        ),
-        TextButton(
-          onPressed: () => ref.read(authServiceProvider).signOut(),
-          child: const Text('Not now, sign out'),
         ),
       ],
     );

@@ -9,22 +9,32 @@ import 'package:personal_health_records/models/health_document.dart';
 import 'package:personal_health_records/providers.dart';
 import 'package:personal_health_records/router.dart';
 import 'package:personal_health_records/services/document_repository.dart';
+import 'package:personal_health_records/widgets/session_timeout.dart';
 
 /// Starts the app on in-memory demo services with a phone-sized screen.
 Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   bool signedIn = true,
   bool consented = true,
+  Duration? timeout,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
   addTearDown(tester.view.reset);
-  final c = ProviderContainer(overrides: demoOverrides());
+  final c = ProviderContainer(
+    overrides: [
+      ...demoOverrides(),
+      // Tests that need the inactivity sign-out set it themselves.
+      sessionTimeoutProvider.overrideWithValue(timeout),
+    ],
+  );
   addTearDown(c.dispose);
   if (signedIn) {
     await c.read(authServiceProvider).signIn('alex@example.com', 'pw123456');
     if (consented) {
-      await c.read(profileRepositoryProvider).acceptConsent(uid(c), 1);
+      await c
+          .read(profileRepositoryProvider)
+          .acceptConsent(uid(c), currentConsentVersion);
     }
   }
   await tester.pumpWidget(

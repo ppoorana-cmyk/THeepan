@@ -191,4 +191,45 @@ void main() {
     expect(data.appointments, isEmpty);
     expect(data.activity, isEmpty);
   });
+
+  testWidgets('privacy: sign-in logged, notice viewable, password change', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester, signedIn: false);
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'demo@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'pw123456');
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Sign in'));
+    await c
+        .read(profileRepositoryProvider)
+        .acceptConsent(uid(c), currentConsentVersion);
+    await tester.pumpAndSettle();
+
+    await go(tester, c, '/privacy');
+    expect(find.textContaining('You accepted version 2'), findsOneWidget);
+    expect(find.text('Your control'), findsOneWidget);
+
+    await go(tester, c, '/change-password');
+    await tester.enterText(find.byType(TextFormField).at(0), 'pw123456');
+    await tester.enterText(find.byType(TextFormField).at(1), 'newpass123');
+    await tester.enterText(find.byType(TextFormField).at(2), 'different1');
+    await tapVisible(
+      tester,
+      find.widgetWithText(FilledButton, 'Change password'),
+    );
+    expect(find.text('The passwords do not match'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(2), 'newpass123');
+    await tapVisible(
+      tester,
+      find.widgetWithText(FilledButton, 'Change password'),
+    );
+
+    await go(tester, c, '/activity');
+    expect(find.text('Signed in'), findsOneWidget);
+    expect(find.textContaining(' on '), findsWidgets);
+    expect(find.text('Changed the password'), findsOneWidget);
+    expect(find.text('Accepted the data-use notice'), findsOneWidget);
+  });
 }

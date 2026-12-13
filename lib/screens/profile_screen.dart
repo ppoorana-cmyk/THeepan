@@ -193,6 +193,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: const Text('Privacy and data use'),
+          subtitle: const Text('The notice you accepted, and your choices'),
+          onTap: () => context.push('/privacy'),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.password),
+          title: const Text('Change password'),
+          onTap: () => context.push('/change-password'),
+        ),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.download_outlined),
           title: const Text('Export your information'),
           subtitle: const Text('Choose what to include and save a copy'),
@@ -202,7 +215,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.history),
           title: const Text('Activity log'),
-          subtitle: const Text('What was added, changed, opened or exported'),
+          subtitle: const Text('Sign-ins, changes, files opened and exports'),
           onTap: () => context.push('/activity'),
         ),
         ListTile(
