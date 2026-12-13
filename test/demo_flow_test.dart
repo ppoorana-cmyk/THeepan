@@ -2,7 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_health_records/demo.dart';
+import 'package:personal_health_records/providers.dart';
 import 'package:personal_health_records/widgets/session_timeout.dart';
+
+import 'fake_notifications.dart';
+
 import 'package:personal_health_records/main.dart';
 
 void main() {
@@ -14,6 +18,9 @@ void main() {
         overrides: [
           ...demoOverrides(),
           sessionTimeoutProvider.overrideWithValue(null),
+          notificationServiceProvider.overrideWithValue(
+            FakeNotificationService(),
+          ),
         ],
         child: const HealthRecordsApp(),
       ),

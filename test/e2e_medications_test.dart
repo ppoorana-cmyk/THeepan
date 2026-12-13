@@ -80,10 +80,7 @@ void main() {
 
       // Reminder: weekday rule needs days; then a twice-daily reminder.
       await tapVisible(tester, find.widgetWithText(TextButton, 'Add').first);
-      expect(
-        find.textContaining('does not send notifications yet'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Notifications are on'), findsOneWidget);
       await tapVisible(tester, find.text('Every day'));
       await tester.tap(find.text('On certain days of the week').last);
       await tester.pumpAndSettle();
@@ -92,6 +89,10 @@ void main() {
         find.widgetWithText(FilledButton, 'Review and save'),
       );
       expect(find.text('Choose at least one day of the week.'), findsOneWidget);
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
       await tapVisible(tester, find.text('On certain days of the week'));
       await tester.tap(find.text('Every day').last);
       await tester.pumpAndSettle();

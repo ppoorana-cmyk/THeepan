@@ -3,7 +3,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/foundation.dart' show Uint8List;
+import 'package:flutter/foundation.dart'
+    show Uint8List, TargetPlatform, defaultTargetPlatform, kIsWeb;
 
 import 'models/appointment.dart';
 import 'models/health_document.dart';
@@ -19,6 +20,7 @@ import 'services/export_service.dart';
 import 'services/file_saver.dart';
 import 'services/measurement_repository.dart';
 import 'services/medication_repository.dart';
+import 'services/local_notification_service.dart';
 import 'services/notification_service.dart';
 import 'services/profile_repository.dart';
 import 'services/vision_repository.dart';
@@ -82,9 +84,14 @@ final medicationRepositoryProvider = Provider<MedicationRepository>(
   ),
 );
 
-final notificationServiceProvider = Provider<NotificationService>(
-  (ref) => const InAppOnlyNotificationService(),
-);
+/// Phone notifications on Android and iOS; in-app only elsewhere.
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  if (kIsWeb) return const InAppOnlyNotificationService();
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.android || TargetPlatform.iOS => LocalNotificationService(),
+    _ => const InAppOnlyNotificationService(),
+  };
+});
 
 final notificationAvailabilityProvider =
     FutureProvider<NotificationAvailability>(

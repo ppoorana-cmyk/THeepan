@@ -54,6 +54,15 @@ firebase deploy --only firestore:rules,storage,functions,hosting
 - **Firebase defaults**
   - Firebase encrypts data in transit (TLS) and at rest.
 
+## Reminders and phone notifications
+
+On Android and iOS, medication and appointment reminders are scheduled as local notifications (`flutter_local_notifications`). Nothing is sent through a server.
+- The plan is rebuilt whenever reminders, medications or appointments change, and when the app is reopened (`lib/widgets/notification_sync.dart`). It covers the next 7 days, up to 60 notifications, which stays under the iOS limit of 64.
+- Notification text never names a medication, dose, provider or reason, because it can show on a locked screen. Tapping one opens Today or the appointment.
+- All pending notifications are cleared on sign-out and account deletion.
+- On the web, reminders show inside the app only.
+- Delivery depends on the phone's settings and can be a few minutes late (Android inexact alarms). The reminder screen says so.
+
 ## Accessibility
 
 `test/accessibility_test.dart` checks every main screen against Flutter's tap-target, label and text-contrast guidelines. It also checks that nothing overflows on a 320-point-wide phone at 200% text size.
@@ -63,4 +72,4 @@ firebase deploy --only firestore:rules,storage,functions,hosting
 - Clinical review of the wellness articles (`reviewedOn` in `lib/content/wellness_articles.dart`).
 - Retention, backup and breach-notification policies.
 - Regulatory assessment for each region.
-- Phone notifications for reminders. Reminders currently show inside the app only.
+- Test phone notifications on real Android and iOS devices, including after a restart and with battery saving on.

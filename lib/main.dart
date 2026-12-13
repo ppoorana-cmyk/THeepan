@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'demo.dart';
 import 'firebase_options.dart';
 import 'router.dart';
+import 'widgets/notification_sync.dart';
 import 'widgets/session_timeout.dart';
 
 Future<void> main() async {
@@ -43,13 +44,15 @@ class HealthRecordsApp extends ConsumerWidget {
       ),
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => SessionTimeout(
-        child: kDemoMode
-            ? Banner(
-                message: 'DEMO',
-                location: BannerLocation.topEnd,
-                child: child!,
-              )
-            : child!,
+        child: NotificationSync(
+          child: kDemoMode
+              ? Banner(
+                  message: 'DEMO',
+                  location: BannerLocation.topEnd,
+                  child: child!,
+                )
+              : child!,
+        ),
       ),
     );
   }

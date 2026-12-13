@@ -100,6 +100,11 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
     setState(() => _busy = true);
     try {
       await repo.save(user.uid, a, isNew: _isNew);
+      if (_reminder != null) {
+        // Ask once; NotificationSync schedules it when the list updates.
+        await ref.read(notificationServiceProvider).requestPermission();
+        ref.invalidate(notificationAvailabilityProvider);
+      }
       if (mounted) context.pop();
     } catch (_) {
       if (mounted) showError(context, 'Could not save. Please try again.');
@@ -221,9 +226,10 @@ class _AppointmentEditScreenState extends ConsumerState<AppointmentEditScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Shown in the app from '
-                      '${DateFormat.MMMEd().add_jm().format(reminderAt)}. '
-                      'Phone notifications are not set up yet.',
+                      'Reminder from '
+                      '${DateFormat.MMMEd().add_jm().format(reminderAt)}: a '
+                      'phone notification on Android and iOS (if allowed), '
+                      'and a notice in the app.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
