@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 
 import 'models/appointment.dart';
 import 'models/health_document.dart';
@@ -9,8 +11,12 @@ import 'models/measurement.dart';
 import 'models/medication.dart';
 import 'models/user_profile.dart';
 import 'models/vision_prescription.dart';
+import 'services/account_deletion_service.dart';
+import 'services/activity_repository.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
+import 'services/export_service.dart';
+import 'services/file_saver.dart';
 import 'services/measurement_repository.dart';
 import 'services/medication_repository.dart';
 import 'services/notification_service.dart';
@@ -132,4 +138,34 @@ final appointmentsProvider = StreamProvider<List<Appointment>>((ref) {
   final uid = _uid(ref);
   if (uid == null) return Stream.value(const []);
   return ref.watch(appointmentRepositoryProvider).watchAll(uid);
+});
+
+final exportServiceProvider = Provider<ExportService>(
+  (ref) => ExportService(FirebaseFirestore.instance, FirebaseStorage.instance),
+);
+
+final accountDeletionProvider = Provider<AccountDeletionService>(
+  (ref) => CloudAccountDeletion(
+    FirebaseFunctions.instanceFor(region: 'northamerica-northeast1'),
+    FirebaseAuth.instance,
+  ),
+);
+
+/// Saves an export file. Replaced in tests.
+typedef SaveFile = Future<bool> Function(
+  String fileName,
+  Uint8List bytes,
+  String mimeType,
+);
+final saveFileProvider = Provider<SaveFile>((ref) => saveBytes);
+
+final activityRepositoryProvider = Provider<ActivityRepository>(
+  (ref) => ActivityRepository(FirebaseFirestore.instance),
+);
+
+/// The user's activity log, newest first (SRS 6: audit records).
+final activityProvider = StreamProvider<List<ActivityEvent>>((ref) {
+  final uid = _uid(ref);
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(activityRepositoryProvider).watch(uid);
 });

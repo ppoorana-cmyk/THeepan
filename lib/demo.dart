@@ -4,8 +4,11 @@ import 'package:firebase_storage_mocks/firebase_storage_mocks.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import 'providers.dart';
+import 'services/account_deletion_service.dart';
+import 'services/activity_repository.dart';
 import 'services/auth_service.dart';
 import 'services/document_repository.dart';
+import 'services/export_service.dart';
 import 'services/measurement_repository.dart';
 import 'services/medication_repository.dart';
 import 'services/profile_repository.dart';
@@ -17,7 +20,10 @@ import 'services/vision_repository.dart';
 const kDemoMode = bool.fromEnvironment('DEMO');
 
 List<Override> demoOverrides() {
-  final auth = MockFirebaseAuth();
+  // A demo user with an email, so re-entering a password works.
+  final auth = MockFirebaseAuth(
+    mockUser: MockUser(uid: 'demo-user', email: 'demo@example.com'),
+  );
   final db = FakeFirebaseFirestore();
   final storage = MockFirebaseStorage();
   return [
@@ -26,6 +32,11 @@ List<Override> demoOverrides() {
     visionRepositoryProvider.overrideWithValue(VisionRepository(db)),
     medicationRepositoryProvider.overrideWithValue(
       MedicationRepository(db, storage),
+    ),
+    exportServiceProvider.overrideWithValue(ExportService(db, storage)),
+    activityRepositoryProvider.overrideWithValue(ActivityRepository(db)),
+    accountDeletionProvider.overrideWithValue(
+      LocalAccountDeletion(db, storage, auth),
     ),
     measurementRepositoryProvider.overrideWithValue(MeasurementRepository(db)),
     appointmentRepositoryProvider.overrideWithValue(AppointmentRepository(db)),

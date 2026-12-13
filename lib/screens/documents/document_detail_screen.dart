@@ -125,7 +125,10 @@ class DocumentDetailScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
               ],
               if (doc.attachment != null)
-                _AttachmentView(attachment: doc.attachment!),
+                _AttachmentView(
+                  attachment: doc.attachment!,
+                  documentId: doc.id,
+                ),
               const SizedBox(height: 16),
               Text(
                 'Added ${stampFmt.format(doc.createdAt.toLocal())}\n'
@@ -141,8 +144,9 @@ class DocumentDetailScreen extends ConsumerWidget {
 }
 
 class _AttachmentView extends ConsumerStatefulWidget {
-  const _AttachmentView({required this.attachment});
+  const _AttachmentView({required this.attachment, required this.documentId});
   final Attachment attachment;
+  final String documentId;
 
   @override
   ConsumerState<_AttachmentView> createState() => _AttachmentViewState();
@@ -168,6 +172,10 @@ class _AttachmentViewState extends ConsumerState<_AttachmentView> {
         loadUrl: () => repo.downloadUrl(a),
         contentType: a.contentType,
       );
+      final uid = ref.read(authStateProvider).value?.uid;
+      if (uid != null) {
+        await repo.recordFileOpened(uid, widget.documentId);
+      }
     } catch (e) {
       if (mounted) {
         showError(

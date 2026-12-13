@@ -24,6 +24,9 @@ import 'screens/medications/reminder_edit_screen.dart';
 import 'screens/measurements/measurement_edit_screen.dart';
 import 'screens/measurements/measurements_screen.dart';
 import 'screens/medications/today_screen.dart';
+import 'screens/privacy/activity_screen.dart';
+import 'screens/privacy/delete_account_screen.dart';
+import 'screens/privacy/export_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/vision/vision_compare_screen.dart';
 import 'screens/vision/vision_detail_screen.dart';
@@ -82,6 +85,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/consent', builder: (_, _) => const ConsentScreen()),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/export', builder: (_, _) => const ExportScreen()),
+      GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
+      GoRoute(
+        path: '/delete-account',
+        builder: (_, _) => const DeleteAccountScreen(),
+      ),
       GoRoute(path: '/records', builder: (_, _) => const DocumentsListScreen()),
       GoRoute(
         path: '/records/new',
