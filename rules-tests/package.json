@@ -2,7 +2,8 @@
   "name": "phr-rules-tests",
   "private": true,
   "scripts": {
-    "test": "cd .. && rules-tests/node_modules/.bin/firebase emulators:exec --only firestore,storage --project demo-phr \"node --test rules-tests/rules.test.mjs\""
+    "test": "cd .. && rules-tests/node_modules/.bin/firebase emulators:exec --only firestore,storage --project demo-phr \"node --test rules-tests/rules.test.mjs\"",
+    "test:functions": "cd .. && rules-tests/node_modules/.bin/firebase emulators:exec --only auth,firestore,storage,functions --project demo-phr \"node --test --test-force-exit rules-tests/functions.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.0",

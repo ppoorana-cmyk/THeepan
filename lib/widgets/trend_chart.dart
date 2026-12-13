@@ -26,8 +26,12 @@ class TrendChart extends StatelessWidget {
         ? ''
         : ' ${series.gaps.length} stretch'
               '${series.gaps.length == 1 ? '' : 'es'} with no readings.';
-    return '$title in ${u.symbol}: ${series.points.length} readings from '
-        '$range, lowest ${u.format(lo)}, highest ${u.format(hi)}.$gaps';
+    final n = series.points.length;
+    final values = n == 1
+        ? 'value ${u.format(lo)}'
+        : 'lowest ${u.format(lo)}, highest ${u.format(hi)}';
+    return '$title in ${u.symbol}: $n reading${n == 1 ? '' : 's'} from '
+        '$range, $values.$gaps';
   }
 
   @override
