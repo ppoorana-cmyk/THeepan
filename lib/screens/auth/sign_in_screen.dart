@@ -1,0 +1,92 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../providers.dart';
+import '../../services/auth_service.dart';
+import '../../widgets/form_helpers.dart';
+
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
+  @override
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(authServiceProvider).signIn(_email.text, _password.text);
+    } catch (e) {
+      if (mounted) showError(context, describeAuthError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NarrowPage(
+      title: 'Sign in',
+      children: [
+        Text('My Health Records',
+            style: Theme.of(context).textTheme.headlineMedium,
+            textAlign: TextAlign.center),
+        const SizedBox(height: 24),
+        Form(
+          key: _form,
+          child: AutofillGroup(
+            child: Column(children: [
+              TextFormField(
+                controller: _email,
+                decoration: const InputDecoration(
+                    labelText: 'Email', hintText: 'you@example.com'),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                validator: emailField,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _password,
+                decoration: const InputDecoration(labelText: 'Password'),
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                validator: (v) => requiredField(v, 'password'),
+                onFieldSubmitted: (_) => _submit(),
+              ),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? const SizedBox.square(
+                  dimension: 20, child: CircularProgressIndicator())
+              : const Text('Sign in'),
+        ),
+        TextButton(
+          onPressed: () => context.push('/forgot-password'),
+          child: const Text('Forgot password?'),
+        ),
+        TextButton(
+          onPressed: () => context.push('/sign-up'),
+          child: const Text('Create an account'),
+        ),
+      ],
+    );
+  }
+}

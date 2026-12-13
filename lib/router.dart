@@ -1,0 +1,65 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'models/user_profile.dart';
+import 'providers.dart';
+import 'screens/auth/forgot_password_screen.dart';
+import 'screens/auth/sign_in_screen.dart';
+import 'screens/auth/sign_up_screen.dart';
+import 'screens/consent_screen.dart';
+import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
+
+const _publicRoutes = {'/sign-in', '/sign-up', '/forgot-password'};
+
+/// Decides where a user may go based on sign-in and consent state.
+/// Pure function so it can be unit tested.
+String? authRedirect({
+  required String location,
+  required bool signedIn,
+  required bool profileLoading,
+  required UserProfile? profile,
+}) {
+  final isPublic = _publicRoutes.contains(location);
+  if (!signedIn) return isPublic ? null : '/sign-in';
+  if (profileLoading) return null;
+  final consented = profile?.hasAcceptedConsent(currentConsentVersion) ?? false;
+  if (!consented) return location == '/consent' ? null : '/consent';
+  if (isPublic || location == '/consent') return '/';
+  return null;
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier(0);
+  ref.listen<AsyncValue<User?>>(authStateProvider, (_, _) => refresh.value++);
+  ref.listen<AsyncValue<UserProfile?>>(profileProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authStateProvider);
+      if (auth.isLoading) return null;
+      final profile = ref.read(profileProvider);
+      return authRedirect(
+        location: state.matchedLocation,
+        signedIn: auth.value != null,
+        profileLoading: profile.isLoading,
+        profile: profile.value,
+      );
+    },
+    routes: [
+      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/sign-up', builder: (_, _) => const SignUpScreen()),
+      GoRoute(
+          path: '/forgot-password',
+          builder: (_, _) => const ForgotPasswordScreen()),
+      GoRoute(path: '/consent', builder: (_, _) => const ConsentScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+    ],
+  );
+});
