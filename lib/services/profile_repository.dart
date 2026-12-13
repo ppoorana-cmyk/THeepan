@@ -12,8 +12,10 @@ class ProfileRepository {
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
       _db.collection('users').doc(uid);
 
-  Stream<UserProfile?> watch(String uid) => _doc(uid).snapshots().map(
-      (s) => s.exists ? UserProfile.fromMap(uid, s.data()!) : null);
+  Stream<UserProfile?> watch(String uid) =>
+      _doc(uid)
+          .snapshots()
+          .map((s) => s.exists ? UserProfile.fromMap(uid, s.data()!) : null);
 
   Future<void> save(UserProfile profile) async {
     await _doc(profile.uid).set(profile.toMap(), SetOptions(merge: true));
@@ -29,8 +31,11 @@ class ProfileRepository {
   }
 
   /// Audit events record the action only, never record content (SRS 6).
-  Future<void> _audit(String uid, String action,
-      [Map<String, Object?> details = const {}]) {
+  Future<void> _audit(
+    String uid,
+    String action, [
+    Map<String, Object?> details = const {},
+  ]) {
     return _doc(uid).collection('audit').add({
       'action': action,
       'at': FieldValue.serverTimestamp(),

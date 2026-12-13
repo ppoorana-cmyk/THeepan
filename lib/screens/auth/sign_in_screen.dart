@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../demo.dart';
 import '../../providers.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/form_helpers.dart';
@@ -42,32 +43,51 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return NarrowPage(
       title: 'Sign in',
       children: [
-        Text('My Health Records',
-            style: Theme.of(context).textTheme.headlineMedium,
-            textAlign: TextAlign.center),
+        Text(
+          'My Health Records',
+          style: Theme.of(context).textTheme.headlineMedium,
+          textAlign: TextAlign.center,
+        ),
+        if (kDemoMode) ...[
+          const SizedBox(height: 12),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'Demo mode: any email and password works. Nothing '
+                'is saved, and data is cleared when you reload the page. '
+                'Do not enter real health information.',
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
         Form(
           key: _form,
           child: AutofillGroup(
-            child: Column(children: [
-              TextFormField(
-                controller: _email,
-                decoration: const InputDecoration(
-                    labelText: 'Email', hintText: 'you@example.com'),
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                validator: emailField,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _password,
-                decoration: const InputDecoration(labelText: 'Password'),
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                validator: (v) => requiredField(v, 'password'),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ]),
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: _email,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    hintText: 'you@example.com',
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: emailField,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _password,
+                  decoration: const InputDecoration(labelText: 'Password'),
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.password],
+                  validator: (v) => requiredField(v, 'password'),
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -75,7 +95,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           onPressed: _busy ? null : _submit,
           child: _busy
               ? const SizedBox.square(
-                  dimension: 20, child: CircularProgressIndicator())
+                  dimension: 20,
+                  child: CircularProgressIndicator(),
+                )
               : const Text('Sign in'),
         ),
         TextButton(

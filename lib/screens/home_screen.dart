@@ -31,22 +31,33 @@ class HomeScreen extends ConsumerWidget {
         children: [
           Text('Hi $name', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
+          _Action(
+            icon: Icons.note_add_outlined,
+            label: 'Add a record',
+            note: 'Upload a document or enter details',
+            onTap: () => context.push('/records/new'),
+          ),
+          _Action(
+            icon: Icons.folder_open_outlined,
+            label: 'My records',
+            note: 'Search and view your documents',
+            onTap: () => context.push('/records'),
+          ),
           const _Action(
-              icon: Icons.note_add_outlined,
-              label: 'Add a record',
-              note: 'Coming in Phase 1'),
+            icon: Icons.medication_outlined,
+            label: 'My medications',
+            note: 'Coming in Phase 3',
+          ),
           const _Action(
-              icon: Icons.medication_outlined,
-              label: 'My medications',
-              note: 'Coming in Phase 3'),
+            icon: Icons.alarm,
+            label: "Today's reminders",
+            note: 'Coming in Phase 3',
+          ),
           const _Action(
-              icon: Icons.alarm,
-              label: "Today's reminders",
-              note: 'Coming in Phase 3'),
-          const _Action(
-              icon: Icons.visibility_outlined,
-              label: 'Vision history',
-              note: 'Coming in Phase 2'),
+            icon: Icons.visibility_outlined,
+            label: 'Vision history',
+            note: 'Coming in Phase 2',
+          ),
           const SizedBox(height: 16),
           const SafetyBanner(),
         ],
@@ -56,10 +67,16 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.icon, required this.label, required this.note});
+  const _Action({
+    required this.icon,
+    required this.label,
+    required this.note,
+    this.onTap,
+  });
   final IconData icon;
   final String label;
   final String note;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +85,9 @@ class _Action extends StatelessWidget {
         leading: Icon(icon),
         title: Text(label),
         subtitle: Text(note),
-        enabled: false,
+        enabled: onTap != null,
+        onTap: onTap,
+        trailing: onTap != null ? const Icon(Icons.chevron_right) : null,
       ),
     );
   }

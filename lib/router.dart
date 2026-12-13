@@ -9,6 +9,9 @@ import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
 import 'screens/consent_screen.dart';
+import 'screens/documents/document_detail_screen.dart';
+import 'screens/documents/document_edit_screen.dart';
+import 'screens/documents/documents_list_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 
@@ -34,7 +37,10 @@ String? authRedirect({
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen<AsyncValue<User?>>(authStateProvider, (_, _) => refresh.value++);
-  ref.listen<AsyncValue<UserProfile?>>(profileProvider, (_, _) => refresh.value++);
+  ref.listen<AsyncValue<UserProfile?>>(
+    profileProvider,
+    (_, _) => refresh.value++,
+  );
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -56,10 +62,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: '/sign-up', builder: (_, _) => const SignUpScreen()),
       GoRoute(
-          path: '/forgot-password',
-          builder: (_, _) => const ForgotPasswordScreen()),
+        path: '/forgot-password',
+        builder: (_, _) => const ForgotPasswordScreen(),
+      ),
       GoRoute(path: '/consent', builder: (_, _) => const ConsentScreen()),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/records', builder: (_, _) => const DocumentsListScreen()),
+      GoRoute(
+        path: '/records/new',
+        builder: (_, _) => const DocumentEditScreen(),
+      ),
+      GoRoute(
+        path: '/records/:id',
+        builder: (_, s) =>
+            DocumentDetailScreen(documentId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/records/:id/edit',
+        builder: (_, s) =>
+            DocumentEditScreen(documentId: s.pathParameters['id']!),
+      ),
     ],
   );
 });

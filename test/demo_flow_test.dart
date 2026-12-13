@@ -1,0 +1,40 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:personal_health_records/demo.dart';
+import 'package:personal_health_records/main.dart';
+
+void main() {
+  testWidgets('sign in, accept consent, reach home, open records', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: demoOverrides(),
+        child: const HealthRecordsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsWidgets);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'a@b.co');
+    await tester.enterText(find.byType(TextFormField).at(1), 'password1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('How your information is used'), findsOneWidget);
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Health Records'), findsOneWidget);
+    expect(find.textContaining('not an emergency service'), findsOneWidget);
+
+    await tester.tap(find.text('My records'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No records yet'), findsOneWidget);
+  });
+}

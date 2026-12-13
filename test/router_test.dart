@@ -6,13 +6,17 @@ void main() {
   const consented = UserProfile(uid: 'u', displayName: 'A', consentVersion: 1);
   const notConsented = UserProfile(uid: 'u', displayName: 'A');
 
-  String? go(String loc, {bool signedIn = true, UserProfile? profile,
-          bool loading = false}) =>
-      authRedirect(
-          location: loc,
-          signedIn: signedIn,
-          profileLoading: loading,
-          profile: profile);
+  String? go(
+    String loc, {
+    bool signedIn = true,
+    UserProfile? profile,
+    bool loading = false,
+  }) => authRedirect(
+    location: loc,
+    signedIn: signedIn,
+    profileLoading: loading,
+    profile: profile,
+  );
 
   test('signed-out users are sent to sign in', () {
     expect(go('/', signedIn: false), '/sign-in');
