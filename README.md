@@ -23,6 +23,8 @@ flutter test                                     # widget, flow and accessibilit
 
 Demo mode keeps everything in memory, and any email and password will sign in. Don't enter real health information in demo mode.
 
+Demo mode only works in debug builds, because its in-memory Firebase fakes refuse to run in profile and release builds. To share a demo as static files, use `flutter build web --debug --dart-define=DEMO=true`.
+
 To use a real Firebase project, replace `lib/firebase_options.dart` (run `flutterfire configure`). Then deploy the rules and the account-deletion function:
 
 ```sh
@@ -35,6 +37,7 @@ firebase deploy --only firestore:rules,storage,functions,hosting
   - Owner-only Firestore and Storage rules (`firestore.rules`, `storage.rules`).
   - Uploads are limited to PDF and image files under 20 MB.
   - Rules tests: `cd rules-tests && npm install && npm test`. This needs Java for the emulators.
+  - Account deletion function test: `cd functions && npm install`, then `cd ../rules-tests && npm run test:functions`.
 - **Audit log**
   - Append-only. Entries must use server time and store actions and record ids only, never health values.
   - Opening files and creating exports are logged.
