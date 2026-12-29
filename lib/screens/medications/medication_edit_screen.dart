@@ -3,13 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/health_document.dart';
 import '../../models/medication.dart';
 import '../../providers.dart';
 import '../../widgets/form_helpers.dart';
 
 class MedicationEditScreen extends ConsumerStatefulWidget {
-  const MedicationEditScreen({super.key, this.id});
+  const MedicationEditScreen({super.key, this.id, this.fromDocument});
   final String? id;
+
+  /// For a new medication: the uploaded prescription record it comes from.
+  final String? fromDocument;
   @override
   ConsumerState<MedicationEditScreen> createState() =>
       _MedicationEditScreenState();
@@ -27,6 +31,8 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
   DateTime _start = DateTime.now();
   DateTime? _end;
   Medication? _existing;
+  String? _documentId;
+  bool _prefilled = false;
   bool _busy = false;
 
   bool get _isNew => widget.id == null;
@@ -51,6 +57,18 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
     _status = m.status;
     _start = m.startDate.toLocal();
     _end = m.endDate?.toLocal();
+    _documentId = m.documentId;
+  }
+
+  /// Starts a new medication from a prescription record: links it and copies
+  /// the date and prescriber. Name, strength and directions are entered by
+  /// the user from the prescription.
+  void _prefill(HealthDocument d) {
+    if (_prefilled) return;
+    _prefilled = true;
+    _documentId = d.id;
+    _start = d.recordDate.toLocal();
+    _prescriber.text = d.provider;
   }
 
   DateTime _day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
@@ -87,6 +105,7 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
       prescriber: _prescriber.text.trim(),
       status: _status,
       notes: _notes.text.trim(),
+      documentId: _documentId,
       createdAt: _existing?.createdAt ?? now,
       updatedAt: now,
     );
@@ -119,6 +138,19 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
       }
       _load(m);
     }
+    final allDocs =
+        ref.watch(documentsProvider).value ?? const <HealthDocument>[];
+    if (_isNew && widget.fromDocument != null) {
+      final from = allDocs.where((d) => d.id == widget.fromDocument);
+      if (from.isNotEmpty) _prefill(from.first);
+    }
+    final docs = allDocs
+        .where(
+          (d) =>
+              d.category == DocumentCategory.prescription ||
+              d.id == _documentId,
+        )
+        .toList();
     final fmt = DateFormat.yMMMMd();
     return NarrowPage(
       title: _isNew ? 'Add medication' : 'Edit medication',
@@ -214,6 +246,30 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
           decoration: const InputDecoration(labelText: 'Notes (optional)'),
           minLines: 2,
           maxLines: 4,
+        ),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String?>(
+          // Rebuild once a record has been copied in, since initialValue is
+          // only read when the field is created.
+          key: ValueKey('linked-$_prefilled-${_existing?.id}'),
+          isExpanded: true,
+          initialValue: _documentId,
+          decoration: const InputDecoration(
+            labelText: 'Link to an uploaded record (optional)',
+            helperText: 'Shows records with the type "Prescription"',
+          ),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('None')),
+            for (final d in docs)
+              DropdownMenuItem(
+                value: d.id,
+                child: Text(
+                  '${d.title} (${DateFormat.yMMMd().format(d.recordDate)})',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (v) => setState(() => _documentId = v),
         ),
         const SizedBox(height: 24),
         FilledButton(

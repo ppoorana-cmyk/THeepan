@@ -51,6 +51,7 @@ class Medication {
     this.prescriber = '',
     this.status = MedicationStatus.current,
     this.notes = '',
+    this.documentId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -69,6 +70,9 @@ class Medication {
   final String prescriber;
   final MedicationStatus status;
   final String notes;
+
+  /// The uploaded prescription record this medication came from, if any.
+  final String? documentId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -86,6 +90,7 @@ class Medication {
         prescriber: prescriber,
         status: status ?? this.status,
         notes: notes,
+        documentId: documentId,
         createdAt: createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
       );
@@ -100,6 +105,7 @@ class Medication {
     'prescriber': prescriber,
     'status': status.name,
     'notes': notes,
+    'documentId': documentId,
     'createdAt': _ms(createdAt),
     'updatedAt': _ms(updatedAt),
   };
@@ -119,6 +125,7 @@ class Medication {
       MedicationStatus.current,
     ),
     notes: (m['notes'] as String?) ?? '',
+    documentId: m['documentId'] as String?,
     createdAt: _date(m['createdAt']) ?? _epoch,
     updatedAt: _date(m['updatedAt']) ?? _epoch,
   );

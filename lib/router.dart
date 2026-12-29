@@ -139,7 +139,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             DocumentEditScreen(documentId: s.pathParameters['id']!),
       ),
       GoRoute(path: '/vision', builder: (_, _) => const VisionHistoryScreen()),
-      GoRoute(path: '/vision/new', builder: (_, _) => const VisionEditScreen()),
+      GoRoute(
+        path: '/vision/new',
+        builder: (_, s) =>
+            VisionEditScreen(fromDocument: s.uri.queryParameters['document']),
+      ),
       GoRoute(
         path: '/vision/compare',
         builder: (_, s) => VisionCompareScreen(
@@ -192,7 +196,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/medications/new',
-        builder: (_, _) => const MedicationEditScreen(),
+        builder: (_, s) => MedicationEditScreen(
+          fromDocument: s.uri.queryParameters['document'],
+        ),
       ),
       GoRoute(
         path: '/medications/:id',
