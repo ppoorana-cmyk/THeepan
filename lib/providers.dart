@@ -24,6 +24,7 @@ import 'services/local_notification_service.dart';
 import 'services/notification_service.dart';
 import 'services/profile_repository.dart';
 import 'services/vision_repository.dart';
+import 'services/document_text_reader.dart';
 
 /// Bump when the data-use notice changes so users re-accept it.
 /// Version 2 adds the adults-only, own-records confirmation (SRS 2).
@@ -166,6 +167,11 @@ typedef SaveFile = Future<bool> Function(
   String mimeType,
 );
 final saveFileProvider = Provider<SaveFile>((ref) => saveBytes);
+
+/// Reads prescription files on the device (PDF text, and photos on phones).
+final documentTextReaderProvider = Provider<DocumentTextReader>(
+  (ref) => const DeviceTextReader(),
+);
 
 final activityRepositoryProvider = Provider<ActivityRepository>(
   (ref) => ActivityRepository(FirebaseFirestore.instance),
