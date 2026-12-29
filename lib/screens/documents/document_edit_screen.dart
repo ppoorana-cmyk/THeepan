@@ -51,7 +51,7 @@ class _DocumentEditScreenState extends ConsumerState<DocumentEditScreen> {
     _notes.text = d.notes;
     _tags.text = d.tags.join(', ');
     _category = d.category;
-    _recordDate = d.recordDate.toLocal();
+    _recordDate = localCalendarDay(d.recordDate);
   }
 
   Future<void> _pickFile() async {

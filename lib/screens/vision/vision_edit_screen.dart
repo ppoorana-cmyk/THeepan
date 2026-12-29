@@ -89,7 +89,7 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
     if (_prefilled) return;
     _prefilled = true;
     _documentId = d.id;
-    _date = d.recordDate.toLocal();
+    _date = localCalendarDay(d.recordDate);
     _provider.text = d.provider;
   }
 
@@ -101,8 +101,10 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
     _provider.text = rx.provider;
     _notes.text = rx.notes;
     _type = rx.type;
-    _date = rx.date.toLocal();
-    _expires = rx.expirationDate?.toLocal();
+    _date = localCalendarDay(rx.date);
+    _expires = (rx.expirationDate == null
+        ? null
+        : localCalendarDay(rx.expirationDate!));
     _documentId = rx.documentId;
     _monoPd = rx.pdRight != null || rx.pdLeft != null;
     _pd.text = rx.pd?.toString() ?? '';
