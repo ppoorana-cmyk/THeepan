@@ -117,7 +117,16 @@ class _DocumentEditScreenState extends ConsumerState<DocumentEditScreen> {
           ),
           _file,
         );
-        if (mounted) context.pushReplacement('/records/$id');
+        if (!mounted) return;
+        final canRead =
+            _category == DocumentCategory.prescription &&
+            _file != null &&
+            ref.read(documentTextReaderProvider).canRead(_file!.contentType);
+        // A medication prescription goes straight to the review of the
+        // medications found in it; the record itself is already saved.
+        context.pushReplacement(
+          canRead ? '/records/$id/read-medications?after=save' : '/records/$id',
+        );
       } else {
         await repo.update(
           user.uid,

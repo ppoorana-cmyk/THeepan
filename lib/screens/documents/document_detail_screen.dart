@@ -130,7 +130,14 @@ class DocumentDetailScreen extends ConsumerWidget {
                   documentId: doc.id,
                 ),
               if (doc.category == DocumentCategory.prescription)
-                _PrescriptionLinks(documentId: doc.id),
+                _PrescriptionLinks(
+                  documentId: doc.id,
+                  canRead:
+                      doc.attachment != null &&
+                      ref
+                          .read(documentTextReaderProvider)
+                          .canRead(doc.attachment!.contentType),
+                ),
               const SizedBox(height: 16),
               Text(
                 'Added ${stampFmt.format(doc.createdAt.toLocal())}\n'
@@ -242,8 +249,9 @@ class _AttachmentViewState extends ConsumerState<_AttachmentView> {
 /// On a prescription record: add it to the medication list or vision history,
 /// and show what has already been added from it.
 class _PrescriptionLinks extends ConsumerWidget {
-  const _PrescriptionLinks({required this.documentId});
+  const _PrescriptionLinks({required this.documentId, required this.canRead});
   final String documentId;
+  final bool canRead;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -273,6 +281,13 @@ class _PrescriptionLinks extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (canRead)
+                FilledButton.icon(
+                  onPressed: () =>
+                      context.push('/records/$documentId/read-medications'),
+                  icon: const Icon(Icons.document_scanner_outlined),
+                  label: const Text('Read medications from the file'),
+                ),
               OutlinedButton.icon(
                 onPressed: () =>
                     context.push('/medications/new?document=$documentId'),

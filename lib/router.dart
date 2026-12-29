@@ -16,6 +16,7 @@ import 'screens/consent_screen.dart';
 import 'screens/documents/document_detail_screen.dart';
 import 'screens/documents/document_edit_screen.dart';
 import 'screens/documents/documents_list_screen.dart';
+import 'screens/documents/read_medications_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/medications/medication_detail_screen.dart';
 import 'screens/medications/medication_edit_screen.dart';
@@ -132,6 +133,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/records/:id',
         builder: (_, s) =>
             DocumentDetailScreen(documentId: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/records/:id/read-medications',
+        builder: (_, s) => ReadMedicationsScreen(
+          documentId: s.pathParameters['id']!,
+          afterSave: s.uri.queryParameters['after'] == 'save',
+        ),
       ),
       GoRoute(
         path: '/records/:id/edit',

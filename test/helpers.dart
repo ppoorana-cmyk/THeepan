@@ -20,6 +20,7 @@ Future<ProviderContainer> pumpApp(
   bool consented = true,
   Duration? timeout,
   FakeNotificationService? notifications,
+  List overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.5;
@@ -32,6 +33,7 @@ Future<ProviderContainer> pumpApp(
       notificationServiceProvider.overrideWithValue(
         notifications ?? FakeNotificationService(),
       ),
+      ...overrides,
     ],
   );
   addTearDown(c.dispose);
