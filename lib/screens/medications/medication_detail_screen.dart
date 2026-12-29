@@ -58,6 +58,11 @@ class MedicationDetailScreen extends ConsumerWidget {
     final purchases = (ref.watch(purchasesProvider).value ?? const [])
         .where((p) => p.medicationId == id)
         .toList();
+    final linked = m.documentId == null
+        ? null
+        : (ref.watch(documentsProvider).value ?? const [])
+              .where((d) => d.id == m.documentId)
+              .firstOrNull;
     final date = DateFormat.yMMMd();
     final time = DateFormat.jm();
     String t(DoseTime d) => time.format(DateTime(2000, 1, 1, d.hour, d.minute));
@@ -154,6 +159,16 @@ class MedicationDetailScreen extends ConsumerWidget {
                           '${date.format(m.endDate!)}',
               ),
               field('Notes', m.notes),
+              if (linked != null)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(linked.title),
+                    subtitle: const Text('From this prescription record'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/records/${linked.id}'),
+                  ),
+                ),
               const Divider(height: 32),
               Row(
                 children: [

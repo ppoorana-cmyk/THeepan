@@ -129,6 +129,8 @@ class DocumentDetailScreen extends ConsumerWidget {
                   attachment: doc.attachment!,
                   documentId: doc.id,
                 ),
+              if (doc.category == DocumentCategory.prescription)
+                _PrescriptionLinks(documentId: doc.id),
               const SizedBox(height: 16),
               Text(
                 'Added ${stampFmt.format(doc.createdAt.toLocal())}\n'
@@ -231,6 +233,82 @@ class _AttachmentViewState extends ConsumerState<_AttachmentView> {
             subtitle: Text('Original file · $size'),
             trailing: TextButton(onPressed: _open, child: const Text('Open')),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// On a prescription record: add it to the medication list or vision history,
+/// and show what has already been added from it.
+class _PrescriptionLinks extends ConsumerWidget {
+  const _PrescriptionLinks({required this.documentId});
+  final String documentId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meds = (ref.watch(medicationsProvider).value ?? const [])
+        .where((m) => m.documentId == documentId)
+        .toList();
+    final eyes = (ref.watch(visionProvider).value ?? const [])
+        .where((v) => v.documentId == documentId)
+        .toList();
+    final text = Theme.of(context).textTheme;
+    final date = DateFormat.yMMMd();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Add to your history', style: text.titleMedium),
+          const SizedBox(height: 4),
+          const Text(
+            'Copy this prescription into your medication list or your '
+            'vision history. You enter the details from the prescription; '
+            'the date and prescriber are filled in, and the record stays '
+            'linked.',
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () =>
+                    context.push('/medications/new?document=$documentId'),
+                icon: const Icon(Icons.medication_outlined),
+                label: const Text('Add to my medications'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () =>
+                    context.push('/vision/new?document=$documentId'),
+                icon: const Icon(Icons.visibility_outlined),
+                label: const Text('Add to vision history'),
+              ),
+            ],
+          ),
+          if (meds.isNotEmpty || eyes.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Added from this record', style: text.labelLarge),
+            for (final m in meds)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.medication_outlined),
+                title: Text(m.displayName),
+                subtitle: const Text('Medication'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/medications/${m.id}'),
+              ),
+            for (final v in eyes)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.visibility_outlined),
+                title: Text('${v.type.label} prescription'),
+                subtitle: Text(date.format(v.date)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/vision/${v.id}'),
+              ),
+          ],
         ],
       ),
     );

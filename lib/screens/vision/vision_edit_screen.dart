@@ -10,8 +10,11 @@ import '../../widgets/form_helpers.dart';
 
 /// Add or edit an eye prescription (SRS 3.3).
 class VisionEditScreen extends ConsumerStatefulWidget {
-  const VisionEditScreen({super.key, this.id});
+  const VisionEditScreen({super.key, this.id, this.fromDocument});
   final String? id;
+
+  /// For a new prescription: the uploaded record it is copied from.
+  final String? fromDocument;
   @override
   ConsumerState<VisionEditScreen> createState() => _VisionEditScreenState();
 }
@@ -76,6 +79,18 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  bool _prefilled = false;
+
+  /// Starts a new prescription from an uploaded record: links it and copies
+  /// the date and provider. The eye values are entered by the user.
+  void _prefill(HealthDocument d) {
+    if (_prefilled) return;
+    _prefilled = true;
+    _documentId = d.id;
+    _date = d.recordDate.toLocal();
+    _provider.text = d.provider;
   }
 
   void _load(VisionPrescription rx) {
@@ -238,14 +253,19 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
       }
       _load(rx);
     }
-    final docs =
-        (ref.watch(documentsProvider).value ?? const <HealthDocument>[])
-            .where(
-              (d) =>
-                  d.category == DocumentCategory.prescription ||
-                  d.id == _documentId,
-            )
-            .toList();
+    final allDocs =
+        ref.watch(documentsProvider).value ?? const <HealthDocument>[];
+    if (_isNew && widget.fromDocument != null) {
+      final from = allDocs.where((d) => d.id == widget.fromDocument);
+      if (from.isNotEmpty) _prefill(from.first);
+    }
+    final docs = allDocs
+        .where(
+          (d) =>
+              d.category == DocumentCategory.prescription ||
+              d.id == _documentId,
+        )
+        .toList();
     final fmt = DateFormat.yMMMMd();
     final text = Theme.of(context).textTheme;
 
@@ -433,6 +453,9 @@ class _VisionEditScreenState extends ConsumerState<VisionEditScreen> {
                 ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String?>(
+                // Rebuild once a record has been copied in, since
+                // initialValue is only read when the field is created.
+                key: ValueKey('linked-$_prefilled'),
                 isExpanded: true,
                 initialValue: _documentId,
                 decoration: const InputDecoration(
