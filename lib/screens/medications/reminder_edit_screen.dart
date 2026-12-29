@@ -49,8 +49,8 @@ class _ReminderEditScreenState extends ConsumerState<ReminderEditScreen> {
     _frequency = r.frequency;
     _weekdays = {...r.weekdays};
     _everyN = r.everyNDays;
-    _start = r.startDate.toLocal();
-    _end = r.endDate?.toLocal();
+    _start = localCalendarDay(r.startDate);
+    _end = (r.endDate == null ? null : localCalendarDay(r.endDate!));
     _instructions.text = r.instructions;
   }
 

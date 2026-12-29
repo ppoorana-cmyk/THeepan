@@ -55,8 +55,8 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
     _notes.text = m.notes;
     _formType = m.form;
     _status = m.status;
-    _start = m.startDate.toLocal();
-    _end = m.endDate?.toLocal();
+    _start = localCalendarDay(m.startDate);
+    _end = (m.endDate == null ? null : localCalendarDay(m.endDate!));
     _documentId = m.documentId;
   }
 
@@ -67,7 +67,7 @@ class _MedicationEditScreenState extends ConsumerState<MedicationEditScreen> {
     if (_prefilled) return;
     _prefilled = true;
     _documentId = d.id;
-    _start = d.recordDate.toLocal();
+    _start = localCalendarDay(d.recordDate);
     _prescriber.text = d.provider;
   }
 

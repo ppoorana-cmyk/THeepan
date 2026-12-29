@@ -48,3 +48,9 @@ class NarrowPage extends StatelessWidget {
     );
   }
 }
+
+/// A stored calendar date (saved as UTC midnight) as a local date for a date
+/// picker or form. Converting with toLocal() would move it to the evening
+/// before in time zones west of UTC, such as Eastern time.
+DateTime localCalendarDay(DateTime stored) =>
+    DateTime(stored.year, stored.month, stored.day);
