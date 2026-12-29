@@ -8,6 +8,7 @@ import 'models/user_profile.dart';
 import 'providers.dart';
 import 'screens/appointments/appointment_edit_screen.dart';
 import 'screens/appointments/appointments_screen.dart';
+import 'screens/auth/account_problem_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/auth/sign_up_screen.dart';
@@ -46,13 +47,21 @@ String? authRedirect({
   required bool signedIn,
   required bool profileLoading,
   required UserProfile? profile,
+  bool profileError = false,
 }) {
   final isPublic = _publicRoutes.contains(location);
   if (!signedIn) return isPublic ? null : '/sign-in';
+  // A failed load (for example refused by the database) must not leave the
+  // user stuck on the sign-in screen while it retries.
+  if (profileError && profile == null) {
+    return location == '/account-problem' ? null : '/account-problem';
+  }
   if (profileLoading) return null;
   final consented = profile?.hasAcceptedConsent(currentConsentVersion) ?? false;
   if (!consented) return location == '/consent' ? null : '/consent';
-  if (isPublic || location == '/consent') return '/';
+  if (isPublic || location == '/consent' || location == '/account-problem') {
+    return '/';
+  }
   return null;
 }
 
@@ -77,6 +86,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         signedIn: auth.value != null,
         profileLoading: profile.isLoading,
         profile: profile.value,
+        profileError: profile.hasError,
       );
     },
     routes: [
@@ -88,6 +98,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ForgotPasswordScreen(),
       ),
       GoRoute(path: '/consent', builder: (_, _) => const ConsentScreen()),
+      GoRoute(
+        path: '/account-problem',
+        builder: (_, _) => const AccountProblemScreen(),
+      ),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
       GoRoute(path: '/wellness', builder: (_, _) => const WellnessScreen()),
       GoRoute(
